@@ -125,14 +125,16 @@ function parseWorkbook(wb,fileName=''){
  readFields('header',0,Infinity,headers);
  headers.values.thongTin=declarationInfo(headers.values);
  const soTK=headers.values.soTK;if(!soTK)errors.push(`${fileName}: Số tờ khai trống.`);
- const boundaries=cells.filter(c=>c.c===2&&(/^(<\d+>|<EXP>|<IMP>)$/.test(normalize(c.cell.v))));
+ // Item markers (<01>, <EXP>, <IMP>) sit in one column; take it from the first <NN> instead of assuming column C.
+ const markerCol=cells.find(c=>/^<\d+>$/.test(normalize(c.cell.v)))?.c;
+ const boundaries=cells.filter(c=>c.c===markerCol&&(/^(<\d+>|<EXP>|<IMP>)$/.test(normalize(c.cell.v))));
  const rows=[];
  boundaries.forEach((marker,i)=>{
   if(!/^<\d+>$/.test(normalize(marker.cell.v)))return;
   const row={values:{...headers.values},src:{...headers.src},sheet};
   readFields('item',marker.r,boundaries[i+1]?.r??Infinity,row);rows.push(row);
  });
- if(!rows.length)errors.push(`${fileName}: Không có dòng hàng (<NN> ở cột C).`);
+ if(!rows.length)errors.push(`${fileName}: Không có dòng hàng (không thấy ô <NN> như <01>).`);
  return {soTK,rows,errors};
 }
 // Columns merged like Thông tin: within one declaration, adjacent rows with the same non-empty value share a cell.
