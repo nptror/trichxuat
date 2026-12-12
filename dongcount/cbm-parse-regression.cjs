@@ -106,6 +106,20 @@ const book = rows => { const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('
   assert.deepEqual(p.rows.map(r => [r.code, r.qty, r.pkgs]), [['S1', 3, 3]]);
   assert.equal(p.totalRow, 5);
 }
+// User-renamed headers: "PO#", "NO OF\nPKGS", "DIMENSION OF CARTONS" merged over three columns.
+{
+  const [wb, ws] = book([
+    ['PO# 66153 NGX + 66144 SKVN'],
+    ['PO#', 'CODE', 'Description', 'QTY', 'NO OF\nPKGS', 'DIMENSION OF CARTONS'],
+    [66153, 'PA-103-C', 'Swivel Chair', 6, 6, 990, 990, 930],
+    [66144, 'PA-106-C', 'Dining Chair', 10, 5, 596, 757, 1006],
+    ['TOTAL', null, null, 16, 11],
+  ]);
+  ws.mergeCells('F2:H2');
+  const p = parse(wb);
+  assert.deepEqual(p.rows.map(r => [r.po, r.group, r.code, r.qty, r.pkgs, r.L, r.W, r.H]), [
+    ['66153', 0, 'PA-103-C', 6, 6, 990, 990, 930], ['66144', 1, 'PA-106-C', 10, 5, 596, 757, 1006]]);
+}
 // A row with quantities but no name, code or size is an error, not a silent skip.
 {
   const [wb] = book([
