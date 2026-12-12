@@ -107,7 +107,9 @@ function numeric(value,addr){
  if(blank(value))return null;
  if(typeof value==='number'&&Number.isFinite(value))return value;
  const text=String(value).trim();
- if(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)&&Number.isFinite(Number(text)))return Number(text);
+ // "6 pcs" -> 6, "1,030" -> 1030; "1,5" stays an error (decimal comma is ambiguous).
+ const plain=text.replace(/\s*(?:PCS|SETS?|CTNS?|CARTONS?|MM)$/i,'').replace(/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/,m=>m.replace(/,/g,''));
+ if(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(plain)&&Number.isFinite(Number(plain)))return Number(plain);
  throw new Error(`Ô ${addr} phải là số hoặc để trống; đang có “${text}”.`);
 }
 function cleanCode(value){
@@ -119,10 +121,13 @@ function parseCbm(wb,opts={}){
  const ws=opts.sheet?wb.getWorksheet(opts.sheet):wb.getWorksheet(sheets[0]);if(!ws)throw new Error('File CBM không có sheet.');
  const read=addr=>{const [,col,row]=addr.match(/^([A-Z]+)(\d+)$/);return cellValue(ws.findRow(+row)?.findCell(colNumber(col)),true);};
  // Resolve input columns from headers, allowing inserted/reordered columns and title rows.
- const headerKey=value=>norm(value).toUpperCase().replace(/[._:]/g,' ').replace(/\s+/g,' ').trim();
- const aliases={name:['DESCRIPTION','ARTICLE NAME','ITEM DESCRIPTION'],code:['CODE','ITEM CODE','PART'],L:['L','LENGTH'],W:['W','WIDTH'],H:['H','HEIGHT'],sets:['SETS','SET','QTY','QUANTITY','QTY PCS','PCS'],carton:['CARTON','CARTONS','PKGS','PACKAGES','NO OF CARTON','NO OF CARTONS'],po:['PO NO','PO']};
+ // Unit suffixes like "(mm)" / "(pcs)" are dropped; "(cm)" is kept so it is not read as mm.
+ const headerKey=value=>norm(value).toUpperCase().replace(/\((?:MM|PCS|SETS?|CTNS?|PKGS)\)/g,' ').replace(/[’`]/g,"'").replace(/[._:]/g,' ').replace(/\s+/g,' ').trim();
+ // Alias order is priority: with both CODE and PART, CODE wins. D (depth) is for W/D/H columns.
+ const aliases={name:['DESCRIPTION','ARTICLE NAME','ITEM DESCRIPTION','DESCRIPTION OF GOODS','ITEM NAME','PRODUCT NAME'],code:['CODE','ITEM CODE','PART','PART NO','MODEL','MODEL NO','SKU','ART NO','ARTICLE NO'],L:['L','LENGTH'],W:['W','WIDTH'],D:['D','DEPTH'],H:['H','HEIGHT'],sets:['SETS','SET','QTY','QUANTITY','QTY PCS','PCS',"Q'TY",'QTY SET','QTY SETS'],carton:['CARTON','CARTONS','PKGS','PACKAGES','NO OF CARTON','NO OF CARTONS','CTN','CTNS','NO OF CTN','NO OF CTNS','QTY CTN','QTY CTNS'],po:['PO NO','PO']};
+ const rank=h=>aliases[h.role]?.indexOf(h.key)??-1;
  const labelText=cell=>{const value=cell?.value;return typeof value==='string'?value:value?.richText?value.richText.map(p=>p.text).join(''):'';};
- const roleOf=cell=>{const key=headerKey(labelText(cell));return Object.keys(aliases).find(role=>aliases[role].includes(key))||(/^(?:CTN|CARTON) SIZE\b/.test(key)?'size':undefined);};
+ const roleOf=cell=>{const key=headerKey(labelText(cell));return Object.keys(aliases).find(role=>aliases[role].includes(key))||(/^(?:(?:CTN|CARTON|PACKING|BOX) (?:SIZE|DIMENSIONS?)|KÍCH THƯỚC)\b/.test(key)?'size':undefined);};
  const headers=new Map(),intro=[];let labelRow=null,totalCol=null,flat=false;
  const rowCells=r=>{const cells=[];ws.findRow(r)?.eachCell(cell=>{if(!cell.isMerged||cell.master.address===cell.address)cells.push(cell);});return cells;};
  ws.eachRow(row=>{
@@ -136,16 +141,18 @@ function parseCbm(wb,opts={}){
   intro.push(...cells.map(cell=>({row:row.number,text:norm(labelText(cell))})));
   for(const cell of cells){
    const role=roleOf(cell);
-   if(role)headers.set(cell.col,{role,row:row.number});
+   if(role)headers.set(cell.col,{role,row:row.number,key:headerKey(labelText(cell))});
   }
  });
  if(!labelRow){
-  // Flat CBM of one container (no cont/TOTAL label row): headers are the first row with Description, Sets/QTY and Carton/PKGS; data starts below it.
-  for(let r=1;r<=ws.rowCount&&!labelRow;r++){
-   const found=rowCells(r).map(cell=>[cell.col,{role:roleOf(cell),row:r}]).filter(([,h])=>h.role);
+  // Flat CBM of one container (no cont/TOTAL label row): headers are the first row with Description, Sets/QTY and Carton/PKGS
+  // (or, failing that, two adjacent rows holding them together); data starts below.
+  for(let span=1;span<=2&&!labelRow;span++)for(let r=1;r+span-1<=ws.rowCount&&!labelRow;r++){
+   const found=[];
+   for(let hr=r;hr<r+span;hr++)found.push(...rowCells(hr).map(cell=>[cell.col,{role:roleOf(cell),row:hr,key:headerKey(labelText(cell))}]).filter(([,h])=>h.role));
    if(!['name','sets','carton'].every(role=>found.some(([,h])=>h.role===role)))continue;
    headers.clear();found.forEach(([c,h])=>headers.set(c,h));
-   labelRow=r;totalCol=found.find(([,h])=>h.role==='sets')[0];flat=true;
+   labelRow=r+span-1;totalCol=[...headers].filter(([,h])=>h.role==='sets').sort((a,b)=>rank(a[1])-rank(b[1]))[0][0];flat=true;
   }
  }
  if(!labelRow)throw new Error(`Sheet ${ws.name}: không tìm thấy dòng tiêu đề có cột Description, Sets/QTY và Carton/PKGS.`);
@@ -156,9 +163,13 @@ function parseCbm(wb,opts={}){
   if(![1,2].every(i=>row.findCell(c+i)?.master.address===master))throw new Error(`Sheet ${ws.name}: tiêu đề ${master} phải gộp đúng 3 cột kích thước.`);
   ['L','W','H'].forEach((role,i)=>headers.set(c+i,{role,row:h.row}));
  }
+ // Separate W / D / H columns: read them in order as L, W, H, like a merged "WxDxH" size header.
+ const has=role=>[...headers.values()].some(h=>h.role===role);
+ if(!has('L')&&has('D'))for(const h of headers.values())h.role=h.role==='W'?'L':h.role==='D'?'W':h.role;
  const columns={};
  for(const role of ['name','code','L','W','H']){
-  const matches=[...headers].filter(([,h])=>h.role===role);
+  let matches=[...headers].filter(([,h])=>h.role===role);
+  const best=Math.min(...matches.map(([,h])=>rank(h)));matches=matches.filter(([,h])=>rank(h)===best);
   if(matches.length!==1)throw new Error(`Sheet ${ws.name}: ${matches.length?'có nhiều':'thiếu'} tiêu đề ${aliases[role][0]}; không xác định được cột dữ liệu.`);
   columns[role]=colName(matches[0][0]);
  }
@@ -181,26 +192,37 @@ function parseCbm(wb,opts={}){
  conts.unshift(...conts.splice(totalIndex,1));
  const contIndex=Math.min(Math.max(+opts.cont||0,0),conts.length-1),cont=conts[contIndex],isTotal=contIndex===0;
  const title=intro.find(item=>/\bCBM\s+PO\s*#/i.test(item.text))?.text||intro.find(item=>/^(?:SO|PO)\s*#/i.test(item.text))?.text||'';
- const titleGroups=title.split('+').map(part=>(part.match(/\b\d{5}\b/g)||[])).filter(group=>group.length);
+ // POs are 5 digits today, 6 after 99999; longer numbers are bookings/containers.
+ const titleGroups=title.split('+').map(part=>(part.match(/\b\d{5,6}\b/g)||[])).filter(group=>group.length);
  const grouped=title.includes('+');
  const groups=grouped?titleGroups.map(pos=>({pos:[...new Set(pos)]})): [{pos:[...new Set(titleGroups.flat())]}];
  const poGroup=new Map();groups.forEach((group,index)=>group.pos.forEach(po=>{if(!poGroup.has(po))poGroup.set(po,index);}));
  let currentPo=null;
  const poHeading=r=>rowCells(r).map(cell=>norm(labelText(cell))).find(text=>/^(?:SO|PO)\s*#/i.test(text));
  for(let r=1;r<=labelRow;r++){const text=poHeading(r);if(text)currentPo=text.match(/\d+/)?.[0]??null;}
- if(!currentPo)currentPo=titleGroups[0]?.[0]||(/^\d{5}$/.test(ws.name)?ws.name:null);
- const rows=[];let totalRow=null,lastMain=null;
- for(let r=labelRow+1;r<=ws.rowCount;r++){
-  if(rowCells(r).some(cell=>/^(?:FINAL\s+)?TOTAL\b/i.test(norm(labelText(cell))))){totalRow=r;break;}
-  // Some CBMs end with an unlabeled sums row: no name, "=SUM(…)" under Carton.
-  if(blank(read(`${columns.name}${r}`))&&/^SUM\(/i.test(ws.findRow(r)?.findCell(colNumber(cont.carton))?.formula||'')){totalRow=r;break;}
+ if(!currentPo)currentPo=titleGroups[0]?.[0]||(/^\d{5,6}$/.test(ws.name)?ws.name:null);
+ // Table end: the first row labelled exactly TOTAL / FINAL TOTAL / GRAND TOTAL / TỔNG CỘNG ("TOTAL PO 66144" or a
+ // "total 2 boxes" note is not an end); otherwise the last sums row (no name/code/size, a formula or a TOTAL-ish label).
+ const noItem=r=>['name','code','L'].every(k=>blank(read(`${columns[k]}${r}`)));
+ const isEnd=r=>rowCells(r).some(cell=>/^(?:(?:FINAL|GRAND)\s+)?TOTAL\s*:?$|^TỔNG(?:\s+CỘNG)?\s*:?$/i.test(norm(labelText(cell))));
+ const isSums=r=>noItem(r)&&rowCells(r).some(cell=>cell.type===ExcelJS.ValueType.Formula||/^(?:SUB\s*)?TOTAL\b|^TỔNG/i.test(norm(labelText(cell))));
+ let totalRow=null;
+ for(let r=labelRow+1;r<=ws.rowCount&&totalRow===null;r++)if(isEnd(r))totalRow=r;
+ for(let r=ws.rowCount;r>labelRow&&totalRow===null;r--)if(isSums(r))totalRow=r;
+ if(totalRow===null)throw new Error(`Sheet ${ws.name}: không tìm thấy dòng TOTAL hoặc dòng tổng (=SUM…) kết thúc bảng.`);
+ const rows=[];let lastMain=null;
+ for(let r=labelRow+1;r<totalRow;r++){
   const heading=poHeading(r);
   if(heading){currentPo=heading.match(/\d+/)?.[0]??null;lastMain=null;if(!currentPo)throw new Error(`Không đọc được PO tại dòng ${r}.`);continue;}
+  if(isSums(r))continue; // per-PO subtotal
   // A PO column ("65793 Knoxville") overrides PO headings row by row.
-  const cellPo=columns.po&&String(read(`${columns.po}${r}`)??'').match(/\b\d{5}\b/)?.[0];if(cellPo)currentPo=cellPo;
+  const cellPo=columns.po&&String(read(`${columns.po}${r}`)??'').match(/\b\d{5,6}\b/)?.[0];if(cellPo)currentPo=cellPo;
   const rawName=read(`${columns.name}${r}`);
-  // A second box can have no name, only its dimensions.
-  if(blank(rawName)&&blank(read(`${columns.code}${r}`))&&blank(read(`${columns.L}${r}`)))continue;
+  // A second box can have no name, only its dimensions; a row with quantities but nothing to identify it is an error, not a skip.
+  if(noItem(r)){
+   if([cont.sets,cont.carton].some(c=>!blank(read(`${c}${r}`))))throw new Error(`Sheet ${ws.name} dòng ${r}: có số lượng nhưng thiếu Description, Code và kích thước.`);
+   continue;
+  }
   const name=String(rawName??'');
   if(!currentPo)throw new Error(`Không xác định được PO cho dòng ${r}.`);
   if(!poGroup.has(currentPo)){
@@ -219,7 +241,6 @@ function parseCbm(wb,opts={}){
   row.keep=auxiliary?lastMain.keep:isTotal||(sets??0)>0||(cartons??0)>0;
   rows.push(row);if(!auxiliary)lastMain=row;
  }
- if(totalRow===null)throw new Error('Không tìm thấy dòng TOTAL kết thúc bảng trong file CBM.');
  const kept=rows.filter(r=>r.keep).map(({keep,...r})=>r);
  if(!kept.length)throw new Error(`Không có hàng nào trong cột ${cont.name} của sheet ${ws.name}.`);
  const totals={qty:kept.reduce((s,r)=>s+(r.qty??0),0),pkgs:kept.reduce((s,r)=>s+(r.pkgs??0),0)};

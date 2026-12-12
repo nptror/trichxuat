@@ -71,4 +71,50 @@ const book = rows => { const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('
   assert.deepEqual(p.rows.map(r => [r.po, r.code, r.qty, r.pkgs]), [['66153', 'PA-103-C', 6, 6], ['66144', 'PA-106-C', 10, 5]]);
   assert.equal(p.totalRow, 5);
 }
-console.log('PASS: cont layout (label row, PO headings, BOX 2/2); flat layout (header-only, PO column, merged CTN SIZE); unmerged size rejected; PCS header + unlabeled SUM row.');
+// Per-PO "TOTAL PO …" subtotals and "Total …" notes do not end the table; 6-digit PO; "6 pcs" / "1,030";
+// alternate headers (ITEM NAME, CODE beats PART, Q'TY, CTNS, W/D/H with "(mm)"); GRAND TOTAL ends it.
+{
+  const sum = (f, result) => ({ formula: f, result });
+  const [wb] = book([
+    ['PO# 100001 + 66144'],
+    ['PART', 'CODE', 'ITEM NAME', "Q'TY", 'CTNS', 'W (mm)', 'D (mm)', 'H (mm)', 'NOTE'],
+    ['p1', 'A1', 'Chair', '6 pcs', 6, '1,030', 500, 900, 'Total 2 boxes per set'],
+    [null, null, null, null, sum('SUM(E3)', 6)],
+    ['TOTAL PO 100001', null, null, 6, 6],
+    ['PO# 66144'],
+    ['p2', 'B1', 'Table', 2, 1, 800, 800, 750],
+    ['GRAND TOTAL', null, null, 8, 7],
+  ]);
+  const p = parse(wb);
+  assert.deepEqual(p.rows.map(r => [r.po, r.group, r.code, r.name, r.qty, r.pkgs, r.L, r.W, r.H]), [
+    ['100001', 0, 'A1', 'Chair', 6, 6, 1030, 500, 900],
+    ['66144', 1, 'B1', 'Table', 2, 1, 800, 800, 750],
+  ]);
+  assert.equal(p.totalRow, 8);
+}
+// Headers split over two rows; no TOTAL label, sums only in the CBM column via SUBTOTAL.
+{
+  const [wb] = book([
+    ['PO# 65000'],
+    ['Description', 'CODE', 'L', 'W', 'H', null, 'CBM'],
+    [null, null, null, null, null, 'PCS', 'NO OF CARTON'],
+    ['Sofa', 'S1', 2000, 900, 800, 3, 3],
+    [null, null, null, null, null, null, { formula: 'SUBTOTAL(9,G3)', result: 3 }],
+  ]);
+  // CBM and NO OF CARTON share column G here only to keep the fixture small.
+  const p = parse(wb);
+  assert.deepEqual(p.rows.map(r => [r.code, r.qty, r.pkgs]), [['S1', 3, 3]]);
+  assert.equal(p.totalRow, 5);
+}
+// A row with quantities but no name, code or size is an error, not a silent skip.
+{
+  const [wb] = book([
+    ['PO# 65000'],
+    ['Description', 'CODE', 'L', 'W', 'H', 'PCS', 'CARTON'],
+    ['Sofa', 'S1', 2000, 900, 800, 3, 3],
+    [null, null, null, null, null, 2, 2],
+    ['TOTAL', null, null, null, null, 5, 5],
+  ]);
+  assert.throws(() => parse(wb), /dòng 4: có số lượng nhưng thiếu/);
+}
+console.log('PASS: cont layout (label row, PO headings, BOX 2/2); flat layout (header-only, PO column, merged CTN SIZE); unmerged size rejected; PCS header + unlabeled SUM row; subtotals/notes, 6-digit PO, text numbers, alternate headers, W/D/H, GRAND TOTAL; two-row headers + SUBTOTAL end; unnamed quantity row rejected.');
