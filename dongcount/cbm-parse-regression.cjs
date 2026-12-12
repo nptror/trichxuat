@@ -56,4 +56,19 @@ const book = rows => { const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('
   ws.unMergeCells('H2:J2');
   assert.throws(() => parse(wb), /gộp đúng 3 cột/);
 }
-console.log('PASS: cont layout (label row, PO headings, BOX 2/2); flat layout (header-only, PO column, merged CTN SIZE); unmerged size rejected.');
+// Flat layout with a "PCS" quantity header, ended by an unlabeled =SUM row instead of TOTAL.
+{
+  const [wb, ws] = book([
+    ['PO# 66153 NGX + 66144 SKVN HWS SEATTLE'],
+    ['No.', 'PO NO.', 'PART', 'Description', 'PCS', 'NO OF CARTON', 'CTN SIZE(mm)\n (WxDxH)'],
+    [1, 66153, 'PA-103-C', 'Swivel Chair', 6, 6, 990, 990, 930],
+    [2, 66144, 'PA-106-C', 'Dining Chair', 10, 5, 596, 757, 1006],
+    [null, null, null, null, null, { formula: 'SUM(F3:F4)', result: 11 }],
+    [null, null, null, 'Ghi chú không phải hàng'],
+  ]);
+  ws.mergeCells('G2:I2');
+  const p = parse(wb);
+  assert.deepEqual(p.rows.map(r => [r.po, r.code, r.qty, r.pkgs]), [['66153', 'PA-103-C', 6, 6], ['66144', 'PA-106-C', 10, 5]]);
+  assert.equal(p.totalRow, 5);
+}
+console.log('PASS: cont layout (label row, PO headings, BOX 2/2); flat layout (header-only, PO column, merged CTN SIZE); unmerged size rejected; PCS header + unlabeled SUM row.');

@@ -120,7 +120,7 @@ function parseCbm(wb,opts={}){
  const read=addr=>{const [,col,row]=addr.match(/^([A-Z]+)(\d+)$/);return cellValue(ws.findRow(+row)?.findCell(colNumber(col)),true);};
  // Resolve input columns from headers, allowing inserted/reordered columns and title rows.
  const headerKey=value=>norm(value).toUpperCase().replace(/[._:]/g,' ').replace(/\s+/g,' ').trim();
- const aliases={name:['DESCRIPTION','ARTICLE NAME','ITEM DESCRIPTION'],code:['CODE','ITEM CODE','PART'],L:['L','LENGTH'],W:['W','WIDTH'],H:['H','HEIGHT'],sets:['SETS','SET','QTY','QUANTITY','QTY PCS'],carton:['CARTON','CARTONS','PKGS','PACKAGES','NO OF CARTON','NO OF CARTONS'],po:['PO NO','PO']};
+ const aliases={name:['DESCRIPTION','ARTICLE NAME','ITEM DESCRIPTION'],code:['CODE','ITEM CODE','PART'],L:['L','LENGTH'],W:['W','WIDTH'],H:['H','HEIGHT'],sets:['SETS','SET','QTY','QUANTITY','QTY PCS','PCS'],carton:['CARTON','CARTONS','PKGS','PACKAGES','NO OF CARTON','NO OF CARTONS'],po:['PO NO','PO']};
  const labelText=cell=>{const value=cell?.value;return typeof value==='string'?value:value?.richText?value.richText.map(p=>p.text).join(''):'';};
  const roleOf=cell=>{const key=headerKey(labelText(cell));return Object.keys(aliases).find(role=>aliases[role].includes(key))||(/^(?:CTN|CARTON) SIZE\b/.test(key)?'size':undefined);};
  const headers=new Map(),intro=[];let labelRow=null,totalCol=null,flat=false;
@@ -192,6 +192,8 @@ function parseCbm(wb,opts={}){
  const rows=[];let totalRow=null,lastMain=null;
  for(let r=labelRow+1;r<=ws.rowCount;r++){
   if(rowCells(r).some(cell=>/^(?:FINAL\s+)?TOTAL\b/i.test(norm(labelText(cell))))){totalRow=r;break;}
+  // Some CBMs end with an unlabeled sums row: no name, "=SUM(…)" under Carton.
+  if(blank(read(`${columns.name}${r}`))&&/^SUM\(/i.test(ws.findRow(r)?.findCell(colNumber(cont.carton))?.formula||'')){totalRow=r;break;}
   const heading=poHeading(r);
   if(heading){currentPo=heading.match(/\d+/)?.[0]??null;lastMain=null;if(!currentPo)throw new Error(`Không đọc được PO tại dòng ${r}.`);continue;}
   // A PO column ("65793 Knoxville") overrides PO headings row by row.
