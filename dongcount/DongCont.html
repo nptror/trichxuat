@@ -7,6 +7,7 @@
 <title>Đóng container · CBM → DO / PKL / INV</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#202b29;background:#f4f6f5;font-size:14px;accent-color:#176b53}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{border:1px solid #cbd5d1;border-radius:6px;background:white;padding:9px 14px;cursor:pointer;color:inherit}button:hover:not(:disabled){background:#edf4f0}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:#176b53;color:white;border-color:#176b53}button.primary:hover:not(:disabled){background:#11513f}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #2b9878;outline-offset:3px}header{background:white;border-bottom:1px solid #dce3df;padding:22px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px}h1{font-size:23px;margin:0 0 5px;letter-spacing:-.6px}p{margin:0;color:#63716b;line-height:1.6}.privacy{font-size:12px;color:#176b53;background:#edf5f0;padding:8px 12px;border-radius:5px;white-space:nowrap}main{padding:24px 30px;max-width:1800px;margin:auto}.import{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}.import small{font-size:12.5px;color:#556660;background:#ffffff;padding:7px 15px;border-radius:20px;border:1px solid #dce3df;box-shadow:0 1px 3px rgba(0,0,0,0.03);overflow-wrap:anywhere}.upload{position:relative;display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#0d4536 0%,#166a52 52%,#1e8467 100%);color:#ffffff;padding:10px 22px;font-size:13.5px;font-weight:600;letter-spacing:.25px;border-radius:9px;border:1px solid rgba(255,255,255,.2);box-shadow:0 4px 15px -1px rgba(18,78,63,.4),0 1px 3px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.3);cursor:pointer;transition:all .25s cubic-bezier(.16,1,.3,1);user-select:none;overflow:hidden}.upload::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-100%);transition:transform .65s cubic-bezier(.2,.8,.2,1);pointer-events:none}.upload:hover{background:linear-gradient(135deg,#0a3a2d 0%,#135d48 52%,#1b7a5e 100%);transform:translateY(-2px);box-shadow:0 8px 24px -2px rgba(18,78,63,.48),0 3px 8px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.38)}.upload:hover::before{transform:translateX(100%)}.upload:active{transform:translateY(0);box-shadow:0 3px 10px rgba(18,78,63,.35),inset 0 1px 2px rgba(0,0,0,.2)}.upload .upload-icon{width:17px;height:17px;flex-shrink:0;stroke:currentColor;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2));transition:transform .25s ease}.upload:hover .upload-icon{transform:translateY(-2px)}.upload:focus-within{outline:3px solid #2b9878;outline-offset:3px}.upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.upload:has(input:disabled){opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{padding:6px 12px;font-size:13px}.tabs button[aria-pressed=true]{background:#176b53;color:white;border-color:#176b53}#sheetView table{width:auto;min-width:100%}#sheetView th{background:#eef1ef;height:auto;font-weight:500;color:#748079;font-size:11px;padding:4px 8px}#sheetView td{padding:4px 8px;font-size:12px;text-align:left;white-space:pre-wrap;min-width:40px}#sheetView td.formula{background:#eef6ff}#sheetView td.formula small{display:block;font-size:10px;color:#3d6a9e;font-family:ui-monospace,Consolas,monospace}.drop{border:1px dashed #9eafa7;background:white;border-radius:8px;padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}.drop h2{font-size:17px}.drop input{width:100%;max-width:100%;border:1px solid #dce3df;border-radius:6px;padding:8px;background:#f8faf9;font-size:13px}.drop input::file-selector-button{font:inherit;border:0;border-radius:4px;padding:7px 10px;margin-right:10px;background:#e5eee9;color:#17533f;cursor:pointer}.drop small{color:#63716b;overflow-wrap:anywhere}.section-title,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h2{font-size:15px;margin:0}.count{font-size:12px;color:#63716b}.header-panel{background:white;border:1px solid #dce3df;border-radius:8px;padding:20px;margin-bottom:22px}.section-title{margin-bottom:16px}.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}label.field{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600}.field input,.field select{min-width:0;width:100%;padding:9px 10px;border:1px solid #cbd5d1;border-radius:5px;background:white;color:#202b29}.field input:disabled{background:#f4f6f5;color:#748079}.field.wide{grid-column:span 2}.field small{font-size:11px;font-weight:400;color:#748079}.toolbar{margin:16px 0 12px}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.summary{display:flex;gap:20px;flex-wrap:wrap;color:#63716b;font-size:13px}.summary b{color:#202b29;font-size:16px}.hint{font-size:12px;margin:9px 0}.table-wrap{overflow:auto;max-height:58vh;background:white;border:1px solid #cbd5d1;border-radius:6px;min-height:210px}table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}th{background:#ffff00;position:sticky;top:0;z-index:2;height:46px;white-space:nowrap}th,td{border-right:1px solid #d4d9d6;border-bottom:1px solid #d4d9d6;padding:10px;text-align:center;vertical-align:middle;white-space:pre-wrap;overflow-wrap:anywhere}td.name{text-align:left;min-width:360px;width:45%}td.code{min-width:150px}td.num{min-width:75px;font-variant-numeric:tabular-nums}tr.aux td{background:#f0f6f3}.badge{font-size:10px;padding:3px 6px;display:inline-block;border-radius:4px;background:#dfece5;color:#31624d;white-space:nowrap;margin-bottom:5px}.group td{background:#e7eee9;text-align:left;font-weight:600;padding:8px 12px}.total td{background:#fafbea;font-weight:700}#empty{text-align:center;padding:55px 20px}#empty strong{display:block;margin-bottom:8px}.message{padding:11px 14px;border-radius:5px;margin:10px 0;line-height:1.5}.error{background:#fff0ee;color:#9a2828;border:1px solid #f0d1ca}.notice{background:#fff8df;color:#725716;border:1px solid #e7dbb0}#status{font-size:13px;color:#176b53;min-height:23px;margin-bottom:8px}footer{font-size:12px;color:#748079;display:flex;justify-content:space-between;gap:12px;margin-top:12px}#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#203c31;color:white;padding:12px 20px;border-radius:7px;z-index:20;box-shadow:0 5px 20px #142a2426}[hidden]{display:none!important}@media(max-width:1000px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){header{padding:20px;align-items:flex-start;flex-direction:column}main{padding:18px}.import{grid-template-columns:1fr;gap:14px}h1{font-size:21px}.privacy{white-space:normal}.fields{grid-template-columns:1fr}.field.wide{grid-column:auto}footer{flex-direction:column}.header-panel{padding:16px}}
+.upload.alt{background:#fff;color:#176b53;border:1px solid #cbd5d1;box-shadow:none}td.miss{background:#fff1d6}
 .map-panel{background:#fff;border:1px solid #dce3df;border-radius:8px;padding:10px 14px;margin-bottom:16px}.map-panel summary{cursor:pointer;font-weight:600}.map-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px}.map-form .field{width:170px}.map-form input{padding:9px;border:1px solid #cbd5d1;border-radius:5px}
 #dropOverlay{position:fixed;inset:12px;z-index:30;display:flex;align-items:center;justify-content:center;background:#176b53e6;color:#fff;font-size:22px;font-weight:600;border:3px dashed #fff;border-radius:14px;pointer-events:none}
 .brand{display:flex;align-items:center;gap:14px;min-width:0}.brand-logo{display:block;width:64px;height:64px;object-fit:contain;flex-shrink:0}@media(max-width:700px){.brand-logo{width:48px;height:48px}.brand{gap:10px}}
@@ -17,6 +18,7 @@
 <main>
 <section class="import" aria-label="Chọn file CBM">
  <label class="upload" for="cbmFile"><svg class="upload-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5v2a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2"/><path d="M10 3.5v9"/><path d="m6 7.5 4-4 4 4"/></svg><span>Chọn file CBM</span><input id="cbmFile" type="file" accept=".xlsx"></label><small id="cbmInfo">Chưa chọn file · .xlsx · hoặc kéo thả file vào bất kỳ đâu trên trang</small>
+ <label class="upload alt" for="catalogFile"><span>Nạp DO-PKL-INV cũ</span><input id="catalogFile" type="file" accept=".xlsx" multiple></label><small id="catalogInfo">Chưa có danh mục UNIT · KG · HS · đơn giá · nạp hoặc kéo thả file DO-PKL-INV cũ</small><button id="clearCatalog" type="button" hidden>Xóa danh mục</button>
 </section>
 <div id="cbmError" class="message error" role="alert" hidden></div>
 <details id="mapPanel" class="map-panel" hidden><summary>Chọn cột thủ công · dùng khi tool nhận sai hoặc không nhận được cột</summary><form id="mapForm" class="map-form"><label class="field" for="mapRow">Dòng tiêu đề<input id="mapRow" type="number" min="1" step="1" value="1" required></label><div id="mapFields" class="map-form"></div><button class="primary" type="submit">Đọc lại theo cột đã chọn</button></form></details>
@@ -35,12 +37,12 @@
  <div id="exportError" class="message error" role="alert" hidden></div>
  <div class="tabs" role="group" aria-label="Chế độ xem"><button id="modeCbm" aria-pressed="true">Dữ liệu CBM</button><button id="modeFile" aria-pressed="false" disabled>Xem trước file xuất</button></div>
  <div id="fileView" hidden><div id="sheetTabs" class="tabs" role="group" aria-label="Sheet"></div><div id="sheetView" class="table-wrap" tabindex="0" aria-label="Xem trước sheet"></div></div>
- <div id="cbmView" class="table-wrap" tabindex="0" aria-label="Bảng xem trước CBM"><table><thead><tr><th scope="col">PO</th><th scope="col">ARTICLE NAME</th><th scope="col">CODE</th><th scope="col">QTY</th><th scope="col">PKGS</th><th scope="col">L</th><th scope="col">W</th><th scope="col">H</th></tr></thead><tbody id="previewBody"></tbody></table><div id="empty"><strong>Chưa có hàng để hiển thị</strong><p>Chọn file CBM để xem danh sách và tổng số lượng.</p></div></div>
- <footer><span id="exportName">Tên file xuất theo Booking và tên cont trong file CBM.</span><span>Đơn giá, KG, UNIT, HSCODE, Remark và mô tả tiếng Việt để trống.</span></footer>
+ <div id="cbmView" class="table-wrap" tabindex="0" aria-label="Bảng xem trước CBM"><table><thead><tr><th scope="col">PO</th><th scope="col">ARTICLE NAME</th><th scope="col">CODE</th><th scope="col">QTY</th><th scope="col">PKGS</th><th scope="col">L</th><th scope="col">W</th><th scope="col">H</th><th scope="col">UNIT</th><th scope="col">KG/CTN</th><th scope="col">HSCODE</th><th scope="col">ĐƠN GIÁ</th></tr></thead><tbody id="previewBody"></tbody></table><div id="empty"><strong>Chưa có hàng để hiển thị</strong><p>Chọn file CBM để xem danh sách và tổng số lượng.</p></div></div>
+ <footer><span id="exportName">Tên file xuất theo Booking và tên cont trong file CBM.</span><span>UNIT, KG, HSCODE, đơn giá lấy theo CODE từ file DO-PKL-INV cũ; ô vàng là chưa có. Remark để trống.</span></footer>
 </section>
 </main>
 <div id="toast" role="status" hidden></div>
-<div id="dropOverlay" aria-hidden="true" hidden>Thả file CBM (.xlsx) vào đây</div>
+<div id="dropOverlay" aria-hidden="true" hidden>Thả file CBM hoặc DO-PKL-INV cũ (.xlsx) vào đây</div>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script id="embedded-template">
@@ -119,6 +121,37 @@ function numeric(value,addr){
 function cleanCode(value){
  // "S4606A100XA072 (GR-400-CG)" -> "S4606A100XA072"; a code that is only "(GR-…)" stays as is.
  const code=String(value??'').trim(),m=code.match(/^([^(\s][^(]*?)\s*\(/);return m?m[1]:code;
+}
+// Catalog learned from finished DO-PKL-INV files: CODE → unit, HS, price (fixed per code) and KG/carton by box order
+// (main box 0, "BOX 2/2" 1, …). A Map, not an object, so a "__proto__" code in a file cannot touch prototypes.
+function readCatalog(wb,catalog=new Map()){
+ const doWs=wb.getWorksheet('DO'),inv=wb.getWorksheet('INV');
+ const val=(ws,a)=>{try{return cellValue(ws.getCell(a));}catch{return null;}},text=(ws,a)=>norm(val(ws,a));
+ const num=v=>{const n=typeof v==='number'?v:Number(String(v??'').replace(/,/g,'').trim());return Number.isFinite(n)&&n>0?n:null;};
+ if(!doWs||!inv||!/CODE/i.test(text(doWs,'D15'))||!/G\.?W/i.test(text(doWs,'L15'))||!/HS/i.test(text(doWs,'P15'))||!/CODE/i.test(text(inv,'C22'))||!/PRICE/i.test(text(inv,'F22')))
+  throw new Error('không đúng mẫu DO-PKL-INV (cần sheet DO, INV với cột CODE, G.W/CTN, HSCODE, UNIT PRICE).');
+ const entry=code=>{if(!catalog.has(code))catalog.set(code,{kg:[]});return catalog.get(code);};
+ let last='',box=0;
+ for(let r=SHEET_CONFIG.DO.start;r<=doWs.rowCount;r++){
+  const code=cleanCode(text(doWs,`D${r}`)),name=text(doWs,`B${r}`);if(!code||/TOTAL/i.test(text(doWs,`A${r}`)))continue;
+  const aux=code===last&&(!name||/^BOX\b/i.test(name));box=aux?box+1:0;last=code;
+  const e=entry(code),unit=text(doWs,`F${r}`),rawHs=val(doWs,`P${r}`),hs=typeof rawHs==='string'?norm(rawHs):rawHs,kg=num(val(doWs,`L${r}`));
+  if(!aux&&unit)e.unit=unit;if(!blank(hs))e.hs=hs;if(kg)e.kg[box]=kg;
+ }
+ for(let r=SHEET_CONFIG.INV.start;r<=inv.rowCount;r++){
+  const code=cleanCode(text(inv,`C${r}`)),price=num(val(inv,`F${r}`));if(!code||/TOTAL/i.test(text(inv,`A${r}`)))continue;
+  const e=entry(code),unit=text(inv,`E${r}`);if(price)e.price=price;if(unit&&!e.unit)e.unit=unit;
+ }
+ return catalog;
+}
+// Adds unit/kg/hs/price to CBM rows; a box row (no code) takes its main item's code and its own box order.
+function catalogRows(rows,catalog){
+ let main=null,box=0;
+ return rows.map(row=>{
+  if(row.auxiliary)box++;else{main=row;box=0;}
+  const e=catalog?.get(main?.code)??{};
+  return {...row,unit:e.unit??null,hs:e.hs??null,price:e.price??null,kg:e.kg?.[box]??null};
+ });
 }
 function parseCbm(wb,opts={}){
  const sheets=wb.worksheets.filter(s=>!s.state||s.state==='visible').map(s=>s.name);
@@ -217,15 +250,18 @@ function parseCbm(wb,opts={}){
  for(let r=1;r<=labelRow;r++){const text=poHeading(r);if(text)currentPo=text.match(/\d+/)?.[0]??null;}
  if(!currentPo)currentPo=titleGroups[0]?.[0]||(/^\d{5,6}$/.test(ws.name)?ws.name:null);
  // Table end: the first row labelled exactly TOTAL / FINAL TOTAL / GRAND TOTAL / TỔNG CỘNG ("TOTAL PO 66144" or a
- // "total 2 boxes" note is not an end); otherwise the last sums row (no name/code/size, a formula or a TOTAL-ish label).
+ // "total 2 boxes" note is not an end). A sums row has no name/code/size and a formula or a TOTAL-ish label.
  const noItem=r=>['name','code','L'].every(k=>blank(read(`${columns[k]}${r}`)));
  const isEnd=r=>rowCells(r).some(cell=>/^(?:(?:FINAL|GRAND)\s+)?TOTAL\s*:?$|^TỔNG(?:\s+CỘNG)?\s*:?$/i.test(norm(labelText(cell))));
  const isSums=r=>noItem(r)&&rowCells(r).some(cell=>cell.type===ExcelJS.ValueType.Formula||/^(?:SUB\s*)?TOTAL\b|^TỔNG/i.test(norm(labelText(cell))));
  let totalRow=null;
  for(let r=labelRow+1;r<=ws.rowCount&&totalRow===null;r++)if(isEnd(r))totalRow=r;
- for(let r=ws.rowCount;r>labelRow&&totalRow===null;r--)if(isSums(r))totalRow=r;
- if(totalRow===null&&m)totalRow=ws.rowCount+1; // manual mapping: no TOTAL row means the table runs to the last row
- if(totalRow===null)throw new Error(`Sheet ${ws.name}: không tìm thấy dòng TOTAL hoặc dòng tổng (=SUM…) kết thúc bảng.`);
+ // No end label: go by structure, not wording. The table ends at the first sums row after the last item row, or right
+ // after that item; footer notes below (formulas, "% Cont", stray letters in quantity columns) are never read.
+ // A real item has a code or a size; text alone in the Description column can be a footer note.
+ let lastItem=labelRow;for(let r=labelRow+1;r<=ws.rowCount;r++)if(['code','L'].some(k=>!blank(read(`${columns[k]}${r}`))))lastItem=r;
+ for(let r=lastItem+1;r<=ws.rowCount&&totalRow===null;r++)if(isSums(r))totalRow=r;
+ if(totalRow===null)totalRow=lastItem+1;
  const rows=[];let lastMain=null;
  for(let r=labelRow+1;r<totalRow;r++){
   const heading=poHeading(r);
@@ -355,7 +391,7 @@ function mergePo(ws,entries){
   if(end>i)ws.mergeCells(`A${entries[i].row}:A${entries[end].row}`);i=end+1;
  }
 }
-function fillPackingSheet(ws,rows,region){
+function fillPackingSheet(ws,rows,region,hsCol=false){
  const groups=orderedGroups(rows),count=rows.length+groups.length+1;
  const styles=replaceRegion(ws,region,count),subtotalRows=[];let current=region.start;
  for(const group of groups){
@@ -363,18 +399,19 @@ function fillPackingSheet(ws,rows,region){
   for(const item of group.items){
    const r=current++;applyRowStyle(ws,r,styles.item,region.lastCol);entries.push({row:r,item});
    ws.getCell(`B${r}`).value=item.name;
-   if(!item.auxiliary){ws.getCell(`D${r}`).value=item.code||null;ws.getCell(`E${r}`).value=item.qty;parents.set(item.id,{start:r,end:r});}
+   if(!item.auxiliary){ws.getCell(`D${r}`).value=item.code||null;ws.getCell(`E${r}`).value=item.qty;if(item.unit)ws.getCell(`F${r}`).value=item.unit;parents.set(item.id,{start:r,end:r});}
    else{const parent=parents.get(item.parentId);if(!parent||parent.end!==r-1)throw new Error(`Thùng phụ dòng ${item.sourceRow} không liền kề hàng chính.`);parent.end=r;}
    ws.getCell(`G${r}`).value=item.pkgs;ws.getCell(`H${r}`).value=item.L;ws.getCell(`I${r}`).value=item.W;ws.getCell(`J${r}`).value=item.H;
+   if(item.kg)ws.getCell(`L${r}`).value=item.kg;if(hsCol&&!blank(item.hs))ws.getCell(`P${r}`).value=item.hs;
    const cbm=(item.L??0)*(item.W??0)*(item.H??0)/1e9;
    setFormula(ws.getCell(`K${r}`),`(H${r}*I${r}*J${r})/10^9`,cbm);
-   setFormula(ws.getCell(`M${r}`),`L${r}*G${r}`,0);setFormula(ws.getCell(`N${r}`),`K${r}*G${r}`,cbm*(item.pkgs??0));
+   setFormula(ws.getCell(`M${r}`),`L${r}*G${r}`,(item.kg??0)*(item.pkgs??0));setFormula(ws.getCell(`N${r}`),`K${r}*G${r}`,cbm*(item.pkgs??0));
   }
   mergePo(ws,entries);
   for(const parent of parents.values())if(parent.end>parent.start)for(const col of ['D','E','F'])ws.mergeCells(`${col}${parent.start}:${col}${parent.end}`);
   const total=current++;applyRowStyle(ws,total,styles.total,region.lastCol);ws.mergeCells(`A${total}:D${total}`);ws.getCell(`A${total}`).value='TOTAL';
   for(const col of ['E','G','M','N']){
-   const result=group.items.reduce((sum,item)=>sum+(col==='E'?(item.qty??0):col==='G'?(item.pkgs??0):col==='M'?0:(item.L??0)*(item.W??0)*(item.H??0)/1e9*(item.pkgs??0)),0);
+   const result=group.items.reduce((sum,item)=>sum+(col==='E'?(item.qty??0):col==='G'?(item.pkgs??0):col==='M'?(item.kg??0)*(item.pkgs??0):(item.L??0)*(item.W??0)*(item.H??0)/1e9*(item.pkgs??0)),0);
    setFormula(ws.getCell(`${col}${total}`),`SUM(${col}${first}:${col}${total-1})`,result);
   }
   subtotalRows.push(total);
@@ -385,9 +422,10 @@ function fillPackingSheet(ws,rows,region){
 function fillInvoice(ws,rows,region){
  const items=orderedGroups(rows).flatMap(g=>g.items).filter(r=>!r.auxiliary),styles=replaceRegion(ws,region,items.length+1),entries=[];
  let current=region.start;
- for(const item of items){const r=current++;applyRowStyle(ws,r,styles.item,region.lastCol);entries.push({row:r,item});ws.getCell(`B${r}`).value=item.name;ws.getCell(`C${r}`).value=item.code||null;setFormula(ws.getCell(`G${r}`),`F${r}*D${r}`,0);}
+ for(const item of items){const r=current++;applyRowStyle(ws,r,styles.item,region.lastCol);entries.push({row:r,item});ws.getCell(`B${r}`).value=item.name;ws.getCell(`C${r}`).value=item.code||null;if(item.unit)ws.getCell(`E${r}`).value=item.unit;if(item.price)ws.getCell(`F${r}`).value=item.price;setFormula(ws.getCell(`G${r}`),`F${r}*D${r}`,(item.price??0)*(item.qty??0));}
  mergePo(ws,entries);applyRowStyle(ws,current,styles.total,region.lastCol);ws.mergeCells(`A${current}:C${current}`);ws.getCell(`A${current}`).value='TOTAL';
- for(const col of ['D','F','G'])setFormula(ws.getCell(`${col}${current}`),`SUM(${col}${region.start}:${col}${current-1})`,0);
+ const sum=f=>items.reduce((s,item)=>s+f(item),0),sums={D:sum(i=>i.qty??0),F:sum(i=>i.price??0),G:sum(i=>(i.price??0)*(i.qty??0))};
+ for(const col of ['D','F','G'])setFormula(ws.getCell(`${col}${current}`),`SUM(${col}${region.start}:${col}${current-1})`,sums[col]);
 }
 // Drop the user's scratch work: extra sheets (Sheet1), side notes in R:U, DO!L12, and notes in DO!O6:O9.
 function removeDraftNotes(wb){
@@ -429,7 +467,7 @@ function fillTemplate(wb,rows,header){
   doSheet.getCell(field.do).value=value;
   for(const [name,addr] of [['PKL',field.pkl],['INV',field.inv]])out.getWorksheet(name).getCell(addr).value={formula:`DO!${field.do}`,result:clone(value)};
  }
- fillPackingSheet(out.getWorksheet('DO'),rows,regions.DO);fillPackingSheet(out.getWorksheet('PKL'),rows,regions.PKL);fillInvoice(out.getWorksheet('INV'),rows,regions.INV);
+ fillPackingSheet(out.getWorksheet('DO'),rows,regions.DO,true);fillPackingSheet(out.getWorksheet('PKL'),rows,regions.PKL);fillInvoice(out.getWorksheet('INV'),rows,regions.INV);
  out.calcProperties={...out.calcProperties,fullCalcOnLoad:true,forceFullCalc:true};
  return out;
 }
@@ -440,7 +478,24 @@ const $=id=>document.getElementById(id);
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const numberFormat=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:6});
 const state={parsed:null,cbmName:'',template:null,templateName:'',customTemplate:false,defaults:null,loading:{cbm:false,template:false},token:{cbm:0,template:0},exporting:false};
-const STORAGE_KEY='dongcont.header.v1';
+const STORAGE_KEY='dongcont.header.v1',CATALOG_KEY='dongcont.catalog.v1';
+try{state.catalog=new Map(JSON.parse(localStorage.getItem(CATALOG_KEY)||'[]'));}catch{state.catalog=new Map();}
+state.catalogVersion=0;
+function showCatalog(){$('catalogInfo').textContent=state.catalog.size?`Danh mục: ${state.catalog.size} mã (lưu trong trình duyệt này)`:'Chưa có danh mục UNIT · KG · HS · đơn giá · nạp hoặc kéo thả file DO-PKL-INV cũ';$('clearCatalog').hidden=!state.catalog.size;state.catalogVersion++;renderPreview();updateReady();}
+function saveCatalog(){try{localStorage.setItem(CATALOG_KEY,JSON.stringify([...state.catalog]));}catch{toast('Trình duyệt không cho lưu danh mục; lần sau cần nạp lại file cũ.');}}
+async function loadCatalog(files){
+ showMessage('cbmError','');
+ try{
+  if(!window.ExcelJS)throw new Error('Không tải được ExcelJS. Kiểm tra kết nối mạng rồi tải lại trang.');
+  for(const file of files){
+   if(!/\.xlsx$/i.test(file.name))throw new Error(`${file.name}: cần file .xlsx.`);
+   const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());
+   try{readCatalog(wb,state.catalog);}catch(error){throw new Error(`${file.name}: ${error.message}`);}
+  }
+  toast(`Đã nạp ${files.length} file cũ vào danh mục.`);
+ }catch(error){showMessage('cbmError',error.message);}
+ saveCatalog();showCatalog();
+}
 function showMessage(id,message){$(id).textContent=message;$(id).hidden=!message;}
 function savedHeader(){try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(HEADER_FIELDS.filter(f=>typeof value[f.key]==='string').map(f=>[f.key,value[f.key]])):{};}catch{return {};}}
 function formHeader(){return Object.fromEntries(HEADER_FIELDS.map(f=>[f.key,$(`field-${f.key}`).value]));}
@@ -465,13 +520,17 @@ function updateReady(){
 function renderPreview(){
  const parsed=state.parsed;$('empty').hidden=!!parsed;
  if(!parsed){$('previewBody').replaceChildren();$('qtyTotal').textContent='—';$('pkgsTotal').textContent='—';$('groupCount').textContent='';$('previewInfo').textContent='Chưa có dữ liệu.';return;}
- const {rows,totals}=parsed,groups=orderedGroups(rows);
- $('previewInfo').textContent=`${rows.length} dòng DO/PKL · ${rows.filter(r=>!r.auxiliary).length} dòng INV · ${rows.filter(r=>r.auxiliary).length} thùng phụ`;
+ const {totals}=parsed,rows=catalogRows(parsed.rows,state.catalog),groups=orderedGroups(rows);
+ // Catalog columns: a box row has no unit or price of its own; yellow marks a value the catalog lacks.
+ const catalogKeys=r=>r.auxiliary?['kg','hs']:['unit','kg','hs','price'],flag=!!state.catalog.size;
+ const missing=rows.filter(r=>catalogKeys(r).some(k=>blank(r[k]))).length;
+ $('previewInfo').textContent=`${rows.length} dòng DO/PKL · ${rows.filter(r=>!r.auxiliary).length} dòng INV · ${rows.filter(r=>r.auxiliary).length} thùng phụ${flag?` · ${missing} dòng thiếu dữ liệu danh mục`:''}`;
+ const catalogCells=r=>['unit','kg','hs','price'].map(k=>!catalogKeys(r).includes(k)?'<td></td>':blank(r[k])?`<td class="${flag?'miss':''}"></td>`:`<td class="num">${escapeHTML(typeof r[k]==='number'&&k!=='hs'?numberFormat.format(r[k]):r[k])}</td>`).join('');
  $('qtyTotal').textContent=numberFormat.format(totals.qty);$('pkgsTotal').textContent=numberFormat.format(totals.pkgs);$('groupCount').textContent=`${groups.length} nhóm nhà máy`;
  $('previewBody').innerHTML=groups.map((group,index)=>{
   const qty=group.items.reduce((s,r)=>s+(r.qty??0),0),pkgs=group.items.reduce((s,r)=>s+(r.pkgs??0),0);
-  return `<tr class="group"><td colspan="8">Nhóm ${index+1} · PO ${[...new Set(group.items.map(r=>r.po))].map(escapeHTML).join(', ')}</td></tr>`+group.items.map(r=>`<tr class="${r.auxiliary?'aux':''}"><td>${escapeHTML(r.po)}</td><td class="name">${r.auxiliary?'<span class="badge">Thùng phụ</span><br>':''}${escapeHTML(r.name)}</td><td class="code">${escapeHTML(r.code)}</td>${['qty','pkgs','L','W','H'].map(key=>`<td class="num">${r[key]===null?'':numberFormat.format(r[key])}</td>`).join('')}</tr>`).join('')+`<tr class="total"><td colspan="3">TOTAL · Nhóm ${index+1}</td><td>${numberFormat.format(qty)}</td><td>${numberFormat.format(pkgs)}</td><td colspan="3"></td></tr>`;
- }).join('')+`<tr class="total"><td colspan="3">FINAL TOTAL</td><td>${numberFormat.format(totals.qty)}</td><td>${numberFormat.format(totals.pkgs)}</td><td colspan="3"></td></tr>`;
+  return `<tr class="group"><td colspan="12">Nhóm ${index+1} · PO ${[...new Set(group.items.map(r=>r.po))].map(escapeHTML).join(', ')}</td></tr>`+group.items.map(r=>`<tr class="${r.auxiliary?'aux':''}"><td>${escapeHTML(r.po)}</td><td class="name">${r.auxiliary?'<span class="badge">Thùng phụ</span><br>':''}${escapeHTML(r.name)}</td><td class="code">${escapeHTML(r.code)}</td>${['qty','pkgs','L','W','H'].map(key=>`<td class="num">${r[key]===null?'':numberFormat.format(r[key])}</td>`).join('')}${catalogCells(r)}</tr>`).join('')+`<tr class="total"><td colspan="3">TOTAL · Nhóm ${index+1}</td><td>${numberFormat.format(qty)}</td><td>${numberFormat.format(pkgs)}</td><td colspan="7"></td></tr>`;
+ }).join('')+`<tr class="total"><td colspan="3">FINAL TOTAL</td><td>${numberFormat.format(totals.qty)}</td><td>${numberFormat.format(totals.pkgs)}</td><td colspan="7"></td></tr>`;
 }
 async function loadFile(kind,file){
  if(!file)return;const token=++state.token[kind];state.loading[kind]=true;showMessage(`${kind}Error`,'');showMessage('exportError','');
@@ -547,11 +606,11 @@ function sheetHTML(ws){
 }
 function renderFilePreview(){
  if(!state.parsed||!state.template||!state.fileMode)return;
- const header=formHeader(),key=JSON.stringify(header);
+ const header=formHeader(),key=JSON.stringify([header,state.catalogVersion]);
  // Rebuild only when CBM data, template or form changed; tab switching just toggles visibility.
  if(state.preview?.parsed===state.parsed&&state.preview.template===state.template&&state.preview.key===key)return;
  state.preview={parsed:state.parsed,template:state.template,key};
- let wb;try{wb=fillTemplate(state.template,state.parsed.rows,header);}catch(error){$('sheetTabs').replaceChildren();$('sheetView').innerHTML=`<div class="message error">${escapeHTML(error.message)}</div>`;return;}
+ let wb;try{wb=fillTemplate(state.template,catalogRows(state.parsed.rows,state.catalog),header);}catch(error){$('sheetTabs').replaceChildren();$('sheetView').innerHTML=`<div class="message error">${escapeHTML(error.message)}</div>`;return;}
  const sheets=wb.worksheets.filter(ws=>ws.state!=='hidden');
  if(!sheets.some(ws=>ws.name===state.previewSheet))state.previewSheet=sheets[0]?.name;
  $('sheetTabs').innerHTML=sheets.map(ws=>`<button data-sheet="${escapeHTML(ws.name)}" aria-pressed="${ws.name===state.previewSheet}">${escapeHTML(ws.name)}</button>`).join('');
@@ -571,7 +630,7 @@ async function exportFile(){
  state.exporting=true;updateReady();showMessage('exportError','');
  try{
   const header=formHeader(),filename=exportFilename(header.booking,state.cbmName);persistHeader();
-  const wb=fillTemplate(state.template,state.parsed.rows,header),buffer=await writeExcelCompatibleBuffer(wb);
+  const wb=fillTemplate(state.template,catalogRows(state.parsed.rows,state.catalog),header),buffer=await writeExcelCompatibleBuffer(wb);
   const url=URL.createObjectURL(new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   const link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
   toast('Đã tạo Excel gồm DO, PKL và INV.');
@@ -584,14 +643,24 @@ let dragDepth=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Fil
 window.addEventListener('dragenter',e=>{if(!hasFiles(e))return;e.preventDefault();if(++dragDepth===1)$('dropOverlay').hidden=$('cbmFile').disabled;});
 window.addEventListener('dragleave',e=>{if(hasFiles(e)&&--dragDepth<=0){dragDepth=0;$('dropOverlay').hidden=true;}});
 window.addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault();});
-window.addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dragDepth=0;$('dropOverlay').hidden=true;if(!$('cbmFile').disabled)loadFile('cbm',e.dataTransfer.files[0]);});
+// Sort dropped files by content, whatever their names: a workbook with DO and INV sheets is an old export for the catalog, anything else a CBM.
+async function isDocFile(file){try{const xml=await (await JSZip.loadAsync(await file.arrayBuffer())).file('xl/workbook.xml')?.async('string')||'';return /<sheet\b[^>]*\bname="DO"/.test(xml)&&/<sheet\b[^>]*\bname="INV"/.test(xml);}catch{return false;}}
+window.addEventListener('drop',async e=>{
+ if(!hasFiles(e))return;e.preventDefault();dragDepth=0;$('dropOverlay').hidden=true;if($('cbmFile').disabled)return;
+ const files=[...e.dataTransfer.files],docs=[],others=[];
+ for(const file of files)(await isDocFile(file)?docs:others).push(file);
+ if(docs.length)await loadCatalog(docs);
+ if(others.length)loadFile('cbm',others[0]);
+});
+$('catalogFile').addEventListener('change',e=>{loadCatalog([...e.target.files]);e.target.value='';});
+$('clearCatalog').addEventListener('click',()=>{if(!confirm('Xóa toàn bộ danh mục UNIT/KG/HS/đơn giá đã học từ file cũ?'))return;state.catalog=new Map();saveCatalog();showCatalog();});
 $('modeCbm').addEventListener('click',()=>setMode(false));$('modeFile').addEventListener('click',()=>setMode(true));$('sheetTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showSheet(b.dataset.sheet);});
 $('headerForm').addEventListener('submit',e=>e.preventDefault());$('headerForm').addEventListener('input',()=>{persistHeader();$('headerOrigin').textContent='Thông tin đang sửa.';updateReady();});
 $('resetHeader').addEventListener('click',()=>{if(state.defaults){renderHeader(state.defaults,true);persistHeader();$('headerOrigin').textContent='Đã lấy lại từ template.';updateReady();toast('Đã khôi phục thông tin từ template.');}});
 $('exportButton').addEventListener('click',exportFile);
 $('mapRow').addEventListener('change',()=>renderMap());
 $('mapForm').addEventListener('submit',e=>{e.preventDefault();if(state.cbmWb&&!state.exporting)reparseCbm(undefined,0,readMap());});
-renderHeader();updateReady();if(!window.ExcelJS)showMessage('libraryError','Không tải được ExcelJS 4.4.0. Cần kết nối mạng để tải thư viện CDN; hãy tải lại trang.');else if(!window.JSZip)showMessage('libraryError','Không tải được JSZip 3.10.1. Kiểm tra kết nối mạng rồi tải lại trang.');else initializeTemplate();
+renderHeader();showCatalog();if(!window.ExcelJS)showMessage('libraryError','Không tải được ExcelJS 4.4.0. Cần kết nối mạng để tải thư viện CDN; hãy tải lại trang.');else if(!window.JSZip)showMessage('libraryError','Không tải được JSZip 3.10.1. Kiểm tra kết nối mạng rồi tải lại trang.');else initializeTemplate();
 </script>
 </body>
 </html>

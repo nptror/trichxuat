@@ -57,6 +57,22 @@ async function main() {
   const customZip = await JSZip.loadAsync(await vm.runInContext('writeExcelCompatibleBuffer(custom)', context));
   assert.match(await customZip.file('xl/worksheets/sheet1.xml').async('string'), /<outlinePr summaryBelow="0" summaryRight="0"\/><pageSetUpPr/);
   assert.match(html, /buffer=await writeExcelCompatibleBuffer\(wb\)/, 'Download handler must use the corrected writer');
+  // Catalog: the embedded template is itself a finished DO-PKL-INV file; CODE → unit/KG/HS from DO, price from INV.
+  vm.runInContext('catalog=readCatalog(template)', context);
+  assert.equal(vm.runInContext(`catalog.get('SC545-A - F').hs`, context), '94039990', 'HS text is trimmed');
+  const out = vm.runInContext(`fillTemplate(template, catalogRows([
+    {id:'a',group:0,po:'65395',name:'Vanity',code:'19A814LA065',qty:2,pkgs:3},
+    {id:'b',group:0,po:'65395',name:'',code:'',auxiliary:true,parentId:'a',qty:null,pkgs:3},
+    {id:'c',group:0,po:'64834',name:'Wardrobe',code:'S4606A501RA064',qty:4,pkgs:4},
+    {id:'d',group:0,po:'64834',name:'New item',code:'UNKNOWN',qty:1,pkgs:1}], catalog), readHeader(template))`, context);
+  const DO = out.getWorksheet('DO'), PKL = out.getWorksheet('PKL'), INV = out.getWorksheet('INV');
+  assert.deepEqual([DO.getCell('F17').value, DO.getCell('L17').value, DO.getCell('P17').value, DO.getCell('M17').value.result], ['SET', 130, 94035000, 390]);
+  assert.equal(DO.getCell('L18').value, null, 'box 2 has no KG in the catalog: stays blank, not the main box KG');
+  assert.equal(DO.getCell('P18').value, 94035000, 'box row takes its main item HS');
+  assert.deepEqual([PKL.getCell('F17').value, PKL.getCell('L17').value, PKL.getCell('P17').value], ['SET', 130, null]);
+  assert.deepEqual([INV.getCell('E25').value, INV.getCell('F25').value, INV.getCell('G25').value.result], ['SET', 325, 1300]);
+  assert.deepEqual([INV.getCell('E26').value, INV.getCell('F26').value], [null, null], 'unknown code stays blank');
+  assert.equal(INV.getCell('G27').value.result, 1300, 'INV total amount');
   console.log('PASS: real template export; three sheet orders; content preservation; reload; non-default outline settings; download wiring.');
 }
 main().catch(error => { console.error(error.message); process.exitCode = 1; });

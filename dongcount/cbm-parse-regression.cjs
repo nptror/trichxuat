@@ -131,6 +131,31 @@ const book = rows => { const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('
   ]);
   assert.throws(() => parse(wb), /dòng 4: có số lượng nhưng thiếu/);
 }
+// Table end by structure, whatever the label says: the first sums row after the last item; footer below is ignored
+// (formula rows with #REF!, "% Cont 40 HQ", a stray "A" in the quantity column).
+{
+const [wb] = book([
+['PO# 65395'],
+['Description', 'CODE', 'L', 'W', 'H', 'PCS', 'CARTON'],
+['Sofa', 'S1', 2000, 900, 800, 3, 3],
+['Chair', 'C1', 500, 500, 900, 2, 1],
+['Cộng hàng ( Set ) :', null, null, null, null, {formula: 'SUM(F3:F4)', result: 5}, {formula: 'SUM(G3:G4)', result: 4}],
+['% Cont 40 HQ', null, null, null, null, {formula: 'SUMPRODUCT(#REF!,F3:F4)', result: {error: '#REF!'}}],
+[null, null, null, null, null, 'A'],
+]);
+const p = parse(wb);
+assert.equal(p.totalRow, 5);
+assert.deepEqual(p.rows.map(r => [r.code, r.qty, r.pkgs]), [['S1', 3, 3], ['C1', 2, 1]]);
+}
+// No TOTAL row at all: the table ends after the last item.
+{
+const [wb] = book([
+['PO# 65395'],
+['Description', 'CODE', 'L', 'W', 'H', 'PCS', 'CARTON'],
+['Sofa', 'S1', 2000, 900, 800, 3, 3],
+]);
+assert.deepEqual(parse(wb).rows.map(r => r.code), ['S1']);
+}
 // Unknown header names: auto detection fails; the manual column picker (opts.map) reads them, carton left of sets, no TOTAL row.
 {
 const [wb] = book([
