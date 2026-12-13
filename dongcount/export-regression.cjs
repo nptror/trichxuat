@@ -5,8 +5,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 const ExcelJS = require(process.env.EXCELJS_MODULE || 'exceljs');
 const JSZip = require(process.env.JSZIP_MODULE || 'jszip');
+const XLSX = require(process.env.XLSX_MODULE || 'xlsx');
 const html = fs.readFileSync(process.argv[2] || path.join(__dirname, 'DongCont.html'), 'utf8');
-const context = vm.createContext({ ExcelJS, JSZip, Uint8Array, ArrayBuffer, Date });
+const context = vm.createContext({ ExcelJS, JSZip, XLSX, Uint8Array, ArrayBuffer, Date });
 for (const id of ['embedded-template', 'core']) {
   vm.runInContext(html.match(new RegExp(`<script id="${id}">([\\s\\S]*?)</script>`))[1], context);
 }
@@ -73,6 +74,50 @@ async function main() {
   assert.deepEqual([INV.getCell('E25').value, INV.getCell('F25').value, INV.getCell('G25').value.result], ['SET', 325, 1300]);
   assert.deepEqual([INV.getCell('E26').value, INV.getCell('F26').value], [null, null], 'unknown code stays blank');
   assert.equal(INV.getCell('G27').value.result, 1300, 'INV total amount');
+  // Customs declaration (VNACCS layout): labels with values to their right, goods lines marked <01>, <02>; VN numbers.
+  const line = (r, rows) => rows.map(([c, v]) => [r, c, v]);
+  const declaration = (soTK, items) => {
+    const cells = [[0, 2, 'Số tờ khai'], [0, 5, soTK]];
+    items.forEach(([hs, desc, qty, unit, price], i) => {
+      const r = 10 + i * 8;
+      cells.push(...line(r, [[2, `<0${i + 1}>`]]), ...line(r + 2, [[2, 'Mã số hàng hóa'], [5, hs], [11, 'Mã quản lý riêng']]), ...line(r + 3, [[2, 'Mô tả hàng hóa'], [5, desc]]),
+        ...line(r + 4, [[14, 'Số lượng (1)'], [16, qty], [24, unit]]), ...line(r + 5, [[14, 'Đơn giá hóa đơn'], [17, price], [21, '-'], [22, 'USD'], [24, unit]]));
+    });
+    const ws = {};
+    for (const [r, c, v] of cells) ws[XLSX.utils.encode_cell({ r, c })] = { t: 's', v };
+    ws['!ref'] = 'A1:Z60';
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'TKX'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['x']]), 'HANG');
+    return XLSX.read(XLSX.write(wb, { type: 'buffer', bookType: 'xls' }));
+  };
+  context.d1 = declaration('309154371210', [['94016100', 'Ghế sofa Stool, QC: 47*42*64 cm. Hàng mới 100% BS541-CH-A#&VN', '4', 'PCE', '156,4'],
+    ['94016100', 'Ghế sofa Lounge, Hàng mới 100% LC5481-A2#&VN', '2', 'PCE', '270'],
+    ['68109900', 'NH8069_Đá thạch anh nhân tạo#&VN', '108,19', 'MTK', '307,65'],
+    ['83024290', 'Khung chân bàn, P/N: 54P304XA-03-003, KT:19', '100', 'PCE', '10']]);
+  context.d2 = declaration('309168535600', [['94039990', 'Chân trong bằng sắt, P/N: 54P304XA-03-003, KT:19', '125', 'PCE', '12']]);
+  const decl = vm.runInContext('decl=new Map([readDeclaration(d1),readDeclaration(d2)].map(d=>[d.soTK,d]))', context);
+  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(decl.get("309154371210").items[2])', context)),
+    { desc: 'NH8069_Đá thạch anh nhân tạo#&VN', hs: 68109900, qty: 108.19, unit: 'M2', price: 307.65 }, 'VN numbers, MTK → M2');
+  const rowsWithDecl = JSON.parse(vm.runInContext(`JSON.stringify(catalogRows([
+    {id:'a',code:'LC5481-A',qty:2},{id:'b',code:'BS541-CH-A',qty:4},{id:'c',code:'',auxiliary:true,qty:null},
+    {id:'d',code:'54P304XA-03-003',qty:125},{id:'e',code:'54P304XA-03-003',qty:100},{id:'f',code:'19A814LA065',qty:1}], catalog, decl))`, context));
+  assert.equal(rowsWithDecl[0].desc, null, 'LC5481-A must not match LC5481-A2');
+  assert.deepEqual([rowsWithDecl[1].desc.slice(0, 14), rowsWithDecl[1].unit, rowsWithDecl[1].price, rowsWithDecl[1].hs], ['Ghế sofa Stool', 'PCS', 156.4, 94016100]);
+  assert.equal(rowsWithDecl[2].desc, null, 'box row gets no description');
+  assert.deepEqual([rowsWithDecl[3].price, rowsWithDecl[4].price], [12, 10], 'same code on two declarations: matched by quantity');
+  assert.deepEqual([rowsWithDecl[5].desc, rowsWithDecl[5].unit, rowsWithDecl[5].hs], [null, 'SET', 94035000], 'no declaration: falls back to the DO-PKL-INV catalog');
+  const declOut = vm.runInContext(`fillTemplate(template, catalogRows([{id:'b',group:0,po:'65144',name:'Stool',code:'BS541-CH-A',qty:4,pkgs:4}], catalog, decl), readHeader(template))`, context);
+  assert.match(declOut.getWorksheet('DO').getCell('C17').value, /^Ghế sofa Stool/, 'DO column C: Vietnamese description');
+  assert.match(declOut.getWorksheet('PKL').getCell('C17').value, /^Ghế sofa Stool/, 'PKL column C: Vietnamese description');
+  assert.deepEqual([declOut.getWorksheet('DO').getCell('P17').value, declOut.getWorksheet('INV').getCell('E24').value, declOut.getWorksheet('INV').getCell('F24').value], [94016100, 'PCS', 156.4]);
+  assert.throws(() => vm.runInContext('readDeclaration(XLSX.read(XLSX.write(XLSX.utils.book_new(),{type:"buffer",bookType:"xls"})))', context), /./);
+  // A finished file with an extra notes column in front of DO still reads: columns are found by header.
+  const shifted = vm.runInContext('cloneWorkbook(template)', context);
+  // ExcelJS spliceColumns corrupts merged cells, so unmerge before inserting the notes column.
+  for (const m of [...shifted.getWorksheet('DO').model.merges]) shifted.getWorksheet('DO').unMergeCells(m);
+  shifted.getWorksheet('DO').spliceColumns(1, 0, []);
+  context.shifted = shifted;
+  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(readCatalog(shifted).get("19A814LA065"))', context)), JSON.parse(vm.runInContext('JSON.stringify(catalog.get("19A814LA065"))', context)));
+  console.log('PASS: declarations (VN numbers, units, code boundaries, quantity tie-break, fallback, DO/PKL column C); shifted DO columns;');
   console.log('PASS: real template export; three sheet orders; content preservation; reload; non-default outline settings; download wiring.');
 }
 main().catch(error => { console.error(error.message); process.exitCode = 1; });

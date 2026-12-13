@@ -158,6 +158,33 @@ const [wb] = book([
 assert.deepEqual(parse(wb).rows.map(r => r.code), ['S1']);
 assert.deepEqual(parse(wb).fileTotals, { qty: null, pkgs: null }, 'no total row: nothing to cross-check');
 }
+// "HOME 2" layout: PO# / DESCRIPTION / CODE, "Dimension OF CARTONS" over L/W/H, TOTAL as Q'ty Set + Q'ty Cart, the cont as
+// QTY + NO OF PKGS with "BKG …" above and "Cont 17 KNQ / seal" in the label row, "-" for zero. Header text in one cell or split over two rows.
+for (const split of [false, true]) {
+  const head = (a, b) => split ? [a, b] : [`${a}\n${b}`, null];
+  const [q1, q2] = head("Q'ty", 'Set'), [c1, c2] = head("Q'ty", 'Cart');
+  const [wb, ws] = book([
+    ['', 'PO 65407 SV + 65414 NHAT HUY'],
+    [],
+    ['PO#', 'DESCRIPTION', 'CODE', 'Dimension OF CARTONS', null, null, 'KG', q1, c1, 'QTY', 'NO OF PKGS', q1, c1],
+    [null, null, null, 'L', 'W', 'H', null, q2, c2, null, null, q2, c2],
+    [null, null, null, null, null, null, null, null, null, 'BKG 281522050'],
+    ['R9', 'SO# 65407 Home 2', null, null, null, null, null, 'TOTAL', null, 'Cont 17 KNQ\nMRSU5765067 / ML-VN1136120', null, 'the remaining'],
+    [1, 'GR-301(CU) KING HEADBOARD\nBOX 1/2 Cụm center HB', '86Y002XB146', 1910, 1535, 140, 60, 133, 133, 5, 5, '-', '-'],
+    [null, 'BOX 2/2 Cụm L-R Panel', null, 1520, 695, 175, 37, null, 133, null, 5, null, '-'],
+    [2, 'GR-331(CU) King Platform Bed Base', '86A016XB137', 2160, 1065, 175, 112, 128, 128, '-', '-', '-', '-'],
+    ['TOTAL', null, null, null, null, null, null, 261, 394, 5, 10],
+  ]);
+  if (!split) for (const c of ['A', 'B', 'C', 'G', 'H', 'I', 'J', 'K', 'L', 'M']) ws.mergeCells(`${c}3:${c}4`);
+  ws.mergeCells('D3:F3'); ws.mergeCells('H6:I6'); ws.mergeCells('J5:K5'); ws.mergeCells('J6:K6'); ws.mergeCells('L6:M6');
+  const p = parse(wb);
+  assert.deepEqual(p.conts.map(c => [c.name, c.sets, c.carton, c.booking, c.seal]), [
+    ['TOTAL', 'H', 'I', '', ''], ['Cont 17 KNQ', 'J', 'K', '281522050', 'MRSU5765067 / ML-VN1136120'], ['the remaining', 'L', 'M', '', '']], `split=${split}`);
+  assert.deepEqual(p.rows.map(r => [r.po, r.code, r.qty, r.pkgs, r.auxiliary]), [['65407', '86Y002XB146', 133, 133, false], ['65407', '', null, 133, true], ['65407', '86A016XB137', 128, 128, false]]);
+  context.wb = wb;
+  const cont = JSON.parse(vm.runInContext('JSON.stringify(parseCbm(wb,{cont:1}))', context));
+  assert.deepEqual(cont.rows.map(r => [r.code, r.qty, r.pkgs]), [['86Y002XB146', 5, 5], ['', null, 5]], 'cont column: "-" means none, the bed base is not in this cont');
+}
 // Unknown header names: auto detection fails; the manual column picker (opts.map) reads them, carton left of sets, no TOTAL row.
 {
 const [wb] = book([
