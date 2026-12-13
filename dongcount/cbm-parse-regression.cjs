@@ -131,4 +131,18 @@ const book = rows => { const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('
   ]);
   assert.throws(() => parse(wb), /dòng 4: có số lượng nhưng thiếu/);
 }
+// Unknown header names: auto detection fails; the manual column picker (opts.map) reads them, carton left of sets, no TOTAL row.
+{
+const [wb] = book([
+['PO# 65001'],
+['Mô tả', 'Mã', 'Kiện', 'SL', 'Dài', 'Rộng', 'Cao'],
+['Sofa', 'S1', 2, 3, 2000, 900, 800],
+['Chair', 'C1', 4, 8, 500, 500, 900],
+]);
+assert.throws(() => parse(wb), /không tìm thấy dòng tiêu đề/);
+context.wb = wb;
+const p = JSON.parse(vm.runInContext(`JSON.stringify(parseCbm(wb,{map:{row:2,name:'A',code:'B',carton:'C',sets:'D',L:'E',W:'F',H:'G'}}))`, context));
+assert.deepEqual(p.rows.map(r => [r.po, r.code, r.qty, r.pkgs, r.L, r.W, r.H]), [['65001', 'S1', 3, 2, 2000, 900, 800], ['65001', 'C1', 8, 4, 500, 500, 900]]);
+assert.throws(() => vm.runInContext(`parseCbm(wb,{map:{row:2,name:'A',code:'A',carton:'C',sets:'D',L:'E',W:'F',H:'G'}})`, context), /Mỗi cột chỉ được chọn/);
+}
 console.log('PASS: cont layout (label row, PO headings, BOX 2/2); flat layout (header-only, PO column, merged CTN SIZE); unmerged size rejected; PCS header + unlabeled SUM row; subtotals/notes, 6-digit PO, text numbers, alternate headers, W/D/H, GRAND TOTAL; two-row headers + SUBTOTAL end; unnamed quantity row rejected.');
