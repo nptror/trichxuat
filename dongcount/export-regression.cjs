@@ -117,6 +117,14 @@ async function main() {
   shifted.getWorksheet('DO').spliceColumns(1, 0, []);
   context.shifted = shifted;
   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(readCatalog(shifted).get("19A814LA065"))', context)), JSON.parse(vm.runInContext('JSON.stringify(catalog.get("19A814LA065"))', context)));
+  // INV QTY is written (G = F*D recalculates in Excel) and includes an extra carton's own quantity; DO keeps it on its row.
+  const extraOut = vm.runInContext(`fillTemplate(template, [
+    {id:'m',group:0,po:'65789',name:'Vanity Base',code:'86P801XC',qty:120,pkgs:30,price:18.55},
+    {id:'x',group:0,po:'65789',name:'',code:'',auxiliary:true,parentId:'m',qty:2,pkgs:1}], readHeader(template))`, context);
+  const inv = extraOut.getWorksheet('INV'), doWs = extraOut.getWorksheet('DO');
+  assert.deepEqual([inv.getCell('D24').value, inv.getCell('G24').value.result, inv.getCell('D25').value.result], [122, 2263.1, 122]);
+  assert.deepEqual([doWs.getCell('E17').value, doWs.getCell('E18').value, doWs.getCell('E19').value.result], [120, 2, 122]);
+  assert.ok(doWs.getCell('B18').isMerged && doWs.getCell('D18').isMerged && !doWs.getCell('E18').isMerged, 'name/code shared, QTY own');
   console.log('PASS: declarations (VN numbers, units, code boundaries, quantity tie-break, fallback, DO/PKL column C); shifted DO columns;');
   console.log('PASS: real template export; three sheet orders; content preservation; reload; non-default outline settings; download wiring.');
 }

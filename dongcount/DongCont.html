@@ -188,8 +188,9 @@ function declarationFor(code,qty,declarations){
 // A box row (no code) takes its main item's code and its own box order; it gets no description.
 function catalogRows(rows,catalog,declarations){
  let main=null,box=0,decl=null;
+ const total=main=>rows.filter(r=>r===main||r.parentId===main.id).reduce((s,r)=>s+(r.qty??0),0);
  return rows.map(row=>{
-  if(row.auxiliary)box++;else{main=row;box=0;decl=declarationFor(main.code,main.qty,declarations);}
+  if(row.auxiliary)box++;else{main=row;box=0;decl=declarationFor(main.code,total(main),declarations);}
   const e=catalog?.get(main?.code)??{};
   return {...row,catalogCode:main?.code??'',desc:row.auxiliary?null:decl?.desc??null,unit:decl?.unit??e.unit??null,hs:decl?.hs??e.hs??null,price:decl?.price??e.price??null,kg:e.kg?.[box]??null};
  });
@@ -197,7 +198,11 @@ function catalogRows(rows,catalog,declarations){
 function parseCbm(wb,opts={}){
  const sheets=wb.worksheets.filter(s=>!s.state||s.state==='visible').map(s=>s.name);
  const ws=opts.sheet?wb.getWorksheet(opts.sheet):wb.getWorksheet(sheets[0]);if(!ws)throw new Error('File CBM không có sheet.');
- const read=addr=>{const [,col,row]=addr.match(/^([A-Z]+)(\d+)$/);return cellValue(ws.findRow(+row)?.findCell(colNumber(col)),true);};
+ const cellOf=addr=>{const [,col,row]=addr.match(/^([A-Z]+)(\d+)$/);return ws.findRow(+row)?.findCell(colNumber(col));};
+ // A cell merged down from the row above belongs to that row: reading the master's value again would duplicate the
+ // item (same CODE twice on INV) or count its quantity twice. readMerged gives the master value where it is wanted.
+ const read=addr=>{const cell=cellOf(addr);return cell?.isMerged&&cell.master.address!==cell.address?null:cellValue(cell,true);};
+ const readMerged=addr=>cellValue(cellOf(addr),true);
  // Resolve input columns from headers, allowing inserted/reordered columns and title rows.
  // Unit suffixes like "(mm)" / "(pcs)" are dropped; "(cm)" is kept so it is not read as mm.
  const headerKey=value=>norm(value).toUpperCase().replace(/\((?:MM|PCS|SETS?|CTNS?|PKGS)\)/g,' ').replace(/['’`]/g,'').replace(/[._:#]/g,' ').replace(/\s+/g,' ').trim();
@@ -318,7 +323,8 @@ function parseCbm(wb,opts={}){
    if([cont.sets,cont.carton].some(c=>!blank(read(`${c}${r}`))))throw new Error(`Sheet ${ws.name} dòng ${r}: có số lượng nhưng thiếu Description, Code và kích thước.`);
    continue;
   }
-  const name=String(rawName??'');
+  // A row with its own CODE under a name merged from above shares that name.
+  const name=String(rawName??(blank(read(`${columns.code}${r}`))?'':readMerged(`${columns.name}${r}`))??'');
   if(!currentPo)throw new Error(`Không xác định được PO cho dòng ${r}.`);
   if(!poGroup.has(currentPo)){
    const index=grouped?groups.length:0;
@@ -329,7 +335,7 @@ function parseCbm(wb,opts={}){
   // Second box: no code, and no name or a "BOX 2/2 …" name, under a main item of the same PO.
   const auxiliary=code===''&&(name.trim()===''||/^BOX\b/i.test(name.trim()))&&!!lastMain&&lastMain.po===currentPo;
   const sets=numeric(read(`${cont.sets}${r}`),`${cont.sets}${r}`),cartons=numeric(read(`${cont.carton}${r}`),`${cont.carton}${r}`);
-  const row={po:currentPo,name,code,qty:auxiliary?null:sets,pkgs:auxiliary?(cartons??lastMain.pkgs):cartons,L:numeric(read(`${columns.L}${r}`),`${columns.L}${r}`),W:numeric(read(`${columns.W}${r}`),`${columns.W}${r}`)};
+  const row={po:currentPo,name,code,qty:sets,pkgs:auxiliary?(cartons??lastMain.pkgs):cartons,L:numeric(read(`${columns.L}${r}`),`${columns.L}${r}`),W:numeric(read(`${columns.W}${r}`),`${columns.W}${r}`)};
   row.H=numeric(read(`${columns.H}${r}`),`${columns.H}${r}`);
   row.auxiliary=auxiliary;row.sourceRow=r;row.group=poGroup.get(currentPo);row.id=`cbm-${r}`;row.parentId=auxiliary?lastMain.id:null;
   // A cont column keeps only items packed in it; TOTAL keeps everything, zeros included.
@@ -446,7 +452,10 @@ function fillPackingSheet(ws,rows,region,hsCol=false){
    const r=current++;applyRowStyle(ws,r,styles.item,region.lastCol);entries.push({row:r,item});
    ws.getCell(`B${r}`).value=item.name;if(item.desc)ws.getCell(`C${r}`).value=item.desc;
    if(!item.auxiliary){ws.getCell(`D${r}`).value=item.code||null;ws.getCell(`E${r}`).value=item.qty;if(item.unit)ws.getCell(`F${r}`).value=item.unit;parents.set(item.id,{start:r,end:r});}
-   else{const parent=parents.get(item.parentId);if(!parent||parent.end!==r-1)throw new Error(`Thùng phụ dòng ${item.sourceRow} không liền kề hàng chính.`);parent.end=r;}
+   else{const parent=parents.get(item.parentId);if(!parent||parent.end!==r-1)throw new Error(`Thùng phụ dòng ${item.sourceRow} không liền kề hàng chính.`);parent.end=r;
+    // An extra carton with its own quantity (e.g. 2 more pcs): show it on its row and keep the QTY column unmerged.
+    if(item.qty!==null&&item.qty!==undefined){ws.getCell(`E${r}`).value=item.qty;parent.ownQty=true;}
+    if(!blank(item.name))parent.namedBox=true;}
    ws.getCell(`G${r}`).value=item.pkgs;ws.getCell(`H${r}`).value=item.L;ws.getCell(`I${r}`).value=item.W;ws.getCell(`J${r}`).value=item.H;
    if(item.kg)ws.getCell(`L${r}`).value=item.kg;if(hsCol&&!blank(item.hs))ws.getCell(`P${r}`).value=item.hs;
    const cbm=(item.L??0)*(item.W??0)*(item.H??0)/1e9;
@@ -454,7 +463,8 @@ function fillPackingSheet(ws,rows,region,hsCol=false){
    setFormula(ws.getCell(`M${r}`),`L${r}*G${r}`,(item.kg??0)*(item.pkgs??0));setFormula(ws.getCell(`N${r}`),`K${r}*G${r}`,cbm*(item.pkgs??0));
   }
   mergePo(ws,entries);
-  for(const parent of parents.values())if(parent.end>parent.start)for(const col of ['D','E','F'])ws.mergeCells(`${col}${parent.start}:${col}${parent.end}`);
+  // Unnamed continuation cartons share the item's name and description cells; "BOX 2/2 …" rows keep their own name.
+  for(const parent of parents.values())if(parent.end>parent.start)for(const col of [...(parent.namedBox?[]:['B','C']),'D',...(parent.ownQty?[]:['E']),'F'])ws.mergeCells(`${col}${parent.start}:${col}${parent.end}`);
   const total=current++;applyRowStyle(ws,total,styles.total,region.lastCol);ws.mergeCells(`A${total}:D${total}`);ws.getCell(`A${total}`).value='TOTAL';
   for(const col of ['E','G','M','N']){
    const result=group.items.reduce((sum,item)=>sum+(col==='E'?(item.qty??0):col==='G'?(item.pkgs??0):col==='M'?(item.kg??0)*(item.pkgs??0):(item.L??0)*(item.W??0)*(item.H??0)/1e9*(item.pkgs??0)),0);
@@ -466,9 +476,11 @@ function fillPackingSheet(ws,rows,region,hsCol=false){
  for(const col of ['E','G','M','N'])setFormula(ws.getCell(`${col}${current}`),`SUM(${subtotalRows.map(r=>col+r).join(',')})`,subtotalRows.reduce((sum,r)=>sum+ws.getCell(`${col}${r}`).result,0));
 }
 function fillInvoice(ws,rows,region){
- const items=orderedGroups(rows).flatMap(g=>g.items).filter(r=>!r.auxiliary),styles=replaceRegion(ws,region,items.length+1),entries=[];
+ // One INV line per item; its QTY includes extra cartons that carry their own quantity.
+ const extra=new Map();for(const r of rows)if(r.auxiliary&&r.qty)extra.set(r.parentId,(extra.get(r.parentId)??0)+r.qty);
+ const items=orderedGroups(rows).flatMap(g=>g.items).filter(r=>!r.auxiliary).map(r=>({...r,qty:(r.qty??0)+(extra.get(r.id)??0)})),styles=replaceRegion(ws,region,items.length+1),entries=[];
  let current=region.start;
- for(const item of items){const r=current++;applyRowStyle(ws,r,styles.item,region.lastCol);entries.push({row:r,item});ws.getCell(`B${r}`).value=item.name;ws.getCell(`C${r}`).value=item.code||null;if(item.unit)ws.getCell(`E${r}`).value=item.unit;if(item.price)ws.getCell(`F${r}`).value=item.price;setFormula(ws.getCell(`G${r}`),`F${r}*D${r}`,(item.price??0)*(item.qty??0));}
+ for(const item of items){const r=current++;applyRowStyle(ws,r,styles.item,region.lastCol);entries.push({row:r,item});ws.getCell(`B${r}`).value=item.name;ws.getCell(`C${r}`).value=item.code||null;ws.getCell(`D${r}`).value=item.qty;if(item.unit)ws.getCell(`E${r}`).value=item.unit;if(item.price)ws.getCell(`F${r}`).value=item.price;setFormula(ws.getCell(`G${r}`),`F${r}*D${r}`,(item.price??0)*(item.qty??0));}
  mergePo(ws,entries);applyRowStyle(ws,current,styles.total,region.lastCol);ws.mergeCells(`A${current}:C${current}`);ws.getCell(`A${current}`).value='TOTAL';
  const sum=f=>items.reduce((s,item)=>s+f(item),0),sums={D:sum(i=>i.qty??0),F:sum(i=>i.price??0),G:sum(i=>(i.price??0)*(i.qty??0))};
  for(const col of ['D','F','G'])setFormula(ws.getCell(`${col}${current}`),`SUM(${col}${region.start}:${col}${current-1})`,sums[col]);

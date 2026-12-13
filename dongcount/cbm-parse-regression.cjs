@@ -49,9 +49,11 @@ const book = rows => { const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('
   assert.deepEqual(p.rows.map(r => [r.po, r.group, r.code, r.name, r.qty, r.pkgs, r.L, r.W, r.H]), [
     ['65144', 0, 'LC5491-A', 'Privacy Chair', 2, 2, 1030, 1030, 1300],
     ['65789', 1, '86P801XC', 'Vanity Base', 120, 60, 1134, 366, 582],
-    ['65789', 1, '86P801XC', 'Vanity Base', 2, 1, 1134, 366, 582],
+    // Name/code merged down from the row above: an extra carton of the same item (one INV line, 120 + 2), not a second item.
+    ['65789', 1, '', '', 2, 1, 1134, 366, 582],
   ]);
   assert.deepEqual(p.totals, { qty: 124, pkgs: 63 });
+  assert.deepEqual(p.rows.map(r => r.auxiliary), [false, false, true]);
   // An unmerged size header must not silently read the neighbouring columns as dimensions.
   ws.unMergeCells('H2:J2');
   assert.throws(() => parse(wb), /gộp đúng 3 cột/);
