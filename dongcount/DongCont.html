@@ -176,7 +176,11 @@ function readDeclaration(wb){
    return {soTK,desc:right(label('Mô tả hàng hóa'))?.text??'',hs:/^\d{6,10}$/.test(hs?.text??'')?(/^0/.test(hs.text)?hs.text:Number(hs.text)):null,qty:vn(right(qty)?.cell.v),unit:/^[A-Z0-9]{2,4}$/.test(unit)?(DECL_UNITS[unit]??unit):null,price:vn(price?.cell.v)};
   }).filter(item=>item.desc);
   if(!items.length)throw new Error(`tờ khai ${soTK} không có dòng hàng (ô <01>, <02>…).`);
-  return {soTK,gross,items};
+  // The DO "Remark" block, same layout as the finished files: TK number - type / date / customs office / warehouse code.
+  const field=t=>right(cells.find(c=>c.text===t))?.text??'';
+  const date=(field('Ngày đăng ký').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/)||[]).slice(1).map((v,i)=>i<2?v.padStart(2,'0'):v).join('/');
+  const info=`TK ${soTK} - ${field('Mã loại hình').split(' ')[0]}\nDATE: ${date}\n${field('Tên cơ quan Hải quan tiếp nhận tờ khai')} / ${field('Địa điểm lưu kho')}`;
+  return {soTK,gross,info,items};
  }
  throw new Error('không phải tờ khai (không thấy nhãn “Số tờ khai”).');
 }
@@ -208,7 +212,7 @@ function catalogRows(rows,catalog,declarations){
  return rows.map(row=>{
   if(row.auxiliary)box++;else{main=row;box=0;decl=declarationFor(main.code,total(main),declarations);}
   const e=catalog?.get(main?.code)??{};
-  return {...row,catalogCode:main?.code??'',desc:row.auxiliary?null:decl?.desc??null,unit:decl?.unit??e.unit??null,hs:decl?.hs??e.hs??null,price:decl?.price??e.price??null,kg:row.kgCbm??e.kg?.[box]??null,declItem:decl};
+  return {...row,catalogCode:main?.code??'',desc:row.auxiliary?null:decl?.desc??null,unit:decl?.unit??e.unit??null,hs:decl?.hs??e.hs??null,price:decl?.price??e.price??null,kg:row.kgCbm??e.kg?.[box]??null,declItem:decl,remark:decl?`${row.fac?`FROM ${row.fac}\n`:''}${declarations.get(decl.soTK).info}`:null};
  });
 }
 function parseCbm(wb,opts={}){
@@ -224,7 +228,7 @@ function parseCbm(wb,opts={}){
  const headerKey=value=>norm(value).toUpperCase().replace(/\((?:MM|PCS|SETS?|CTNS?|PKGS)\)/g,' ').replace(/['’`]/g,'').replace(/[._:#]/g,' ').replace(/\s+/g,' ').trim();
  // Apostrophes are dropped, so "Q'ty Set" reads as QTY SET. A two-row header ("Q'ty" over "Cart") ends on the lower cell's role.
  // Alias order is priority: with both CODE and PART, CODE wins. D (depth) is for W/D/H columns.
- const aliases={name:['DESCRIPTION','ARTICLE NAME','ITEM DESCRIPTION','DESCRIPTION OF GOODS','ITEM NAME','PRODUCT NAME'],code:['CODE','ITEM CODE','PART','PART NO','MODEL','MODEL NO','SKU','ART NO','ARTICLE NO'],L:['L','LENGTH'],W:['W','WIDTH'],D:['D','DEPTH'],H:['H','HEIGHT'],sets:['SETS','SET','QTY','QUANTITY','QTY PCS','PCS','QTY SET','QTY SETS'],carton:['CARTON','CARTONS','CART','QTY CART','QTY CARTON','QTY CARTONS','PKGS','PACKAGES','NO OF CARTON','NO OF CARTONS','CTN','CTNS','NO OF CTN','NO OF CTNS','QTY CTN','QTY CTNS','NO OF PKGS','NO OF PKG','NO OF PACKAGES'],po:['PO NO','PO'],kg:['KG','KGS','KG/CTN','GW/CTN','G W/CTN','G W/CTN KGS','GW/CTN KGS','GROSS WEIGHT','WEIGHT']};
+ const aliases={name:['DESCRIPTION','ARTICLE NAME','ITEM DESCRIPTION','DESCRIPTION OF GOODS','ITEM NAME','PRODUCT NAME'],code:['CODE','ITEM CODE','PART','PART NO','MODEL','MODEL NO','SKU','ART NO','ARTICLE NO'],L:['L','LENGTH'],W:['W','WIDTH'],D:['D','DEPTH'],H:['H','HEIGHT'],sets:['SETS','SET','QTY','QUANTITY','QTY PCS','PCS','QTY SET','QTY SETS'],carton:['CARTON','CARTONS','CART','QTY CART','QTY CARTON','QTY CARTONS','PKGS','PACKAGES','NO OF CARTON','NO OF CARTONS','CTN','CTNS','NO OF CTN','NO OF CTNS','QTY CTN','QTY CTNS','NO OF PKGS','NO OF PKG','NO OF PACKAGES'],po:['PO NO','PO'],fac:['FAC','FACTORY','NHÀ MÁY'],kg:['KG','KGS','KG/CTN','GW/CTN','G W/CTN','G W/CTN KGS','GW/CTN KGS','GROSS WEIGHT','WEIGHT']};
  const rank=h=>aliases[h.role]?.indexOf(h.key)??-1;
  const labelText=cell=>{const value=cell?.value;return typeof value==='string'?value:value?.richText?value.richText.map(p=>p.text).join(''):'';};
  const roleOf=cell=>{const key=headerKey(labelText(cell));return Object.keys(aliases).find(role=>aliases[role].includes(key))||(/^(?:(?:CTN|CARTON|PACKING|BOX) (?:SIZE|DIMENSIONS?)|DIMENSIONS?|KÍCH THƯỚC)\b/.test(key)?'size':undefined);};
@@ -285,6 +289,7 @@ function parseCbm(wb,opts={}){
  }
  const poCols=[...headers].filter(([,h])=>h.role==='po');if(poCols.length===1)columns.po=colName(poCols[0][0]);
  // KG per carton is optional: used only when exactly one KG header is found (several would be a guess).
+ const facCols=[...headers].filter(([,h])=>h.role==='fac');if(facCols.length===1)columns.fac=colName(facCols[0][0]);
  const kgCols=[...headers].filter(([,h])=>h.role==='kg');if(kgCols.length===1)columns.kg=colName(kgCols[0][0]);
  const conts=[],quantityHeaders=[...headers].filter(([,h])=>h.role==='sets'||h.role==='carton').sort((a,b)=>a[0]-b[0]);
  if(m)conts.push({name:'TOTAL',sets:m.sets,carton:m.carton,booking:'',seal:''});
@@ -328,7 +333,7 @@ function parseCbm(wb,opts={}){
  let lastItem=labelRow;for(let r=labelRow+1;r<=ws.rowCount;r++)if(['code','L'].some(k=>!blank(read(`${columns[k]}${r}`))))lastItem=r;
  for(let r=lastItem+1;r<=ws.rowCount&&totalRow===null;r++)if(isSums(r))totalRow=r;
  if(totalRow===null)totalRow=lastItem+1;
- const rows=[];let lastMain=null;
+ const rows=[];let lastMain=null,currentFac='';
  for(let r=labelRow+1;r<totalRow;r++){
   const heading=poHeading(r);
   if(heading){currentPo=heading.match(/\d+/)?.[0]??null;lastMain=null;if(!currentPo)throw new Error(`Không đọc được PO tại dòng ${r}.`);continue;}
@@ -355,6 +360,8 @@ function parseCbm(wb,opts={}){
   const sets=numeric(read(`${cont.sets}${r}`),`${cont.sets}${r}`),cartons=numeric(read(`${cont.carton}${r}`),`${cont.carton}${r}`);
   const row={po:currentPo,name,code,qty:sets,pkgs:auxiliary?(cartons??lastMain.pkgs):cartons,L:numeric(read(`${columns.L}${r}`),`${columns.L}${r}`),W:numeric(read(`${columns.W}${r}`),`${columns.W}${r}`)};
   row.H=numeric(read(`${columns.H}${r}`),`${columns.H}${r}`);
+  if(columns.fac){const f=norm(read(`${columns.fac}${r}`));if(f)currentFac=f;}
+  row.fac=currentFac;
   row.kgCbm=columns.kg?kgNumber(read(`${columns.kg}${r}`)):null;
   row.auxiliary=auxiliary;row.sourceRow=r;row.group=poGroup.get(currentPo);row.id=`cbm-${r}`;row.parentId=auxiliary?lastMain.id:null;
   // A cont column keeps only items packed in it; TOTAL keeps everything, zeros included.
@@ -474,17 +481,19 @@ function fitRow(ws,r,cols){
 }
 // Writes values[i] at row start+i, merging each run of equal non-blank values into one cell.
 function mergeRuns(ws,col,start,values){
+ const runs=[];
  for(let i=0;i<values.length;){
   let end=i;while(end+1<values.length&&!blank(values[i])&&values[end+1]===values[i])end++;
-  if(!blank(values[i])){ws.getCell(`${col}${start+i}`).value=values[i];if(end>i)ws.mergeCells(`${col}${start+i}:${col}${start+end}`);}
+  if(!blank(values[i])){ws.getCell(`${col}${start+i}`).value=values[i];if(end>i)ws.mergeCells(`${col}${start+i}:${col}${start+end}`);runs.push([start+i,start+end]);}
   i=end+1;
  }
+ return runs;
 }
 function fillPackingSheet(ws,rows,region,hsCol=false){
  const groups=orderedGroups(rows),count=rows.length+groups.length+1;
  const styles=replaceRegion(ws,region,count),subtotalRows=[];let current=region.start;
  for(const group of groups){
-  const first=current,entries=[],parents=new Map(),units=[],hsList=[];
+  const first=current,entries=[],parents=new Map(),units=[],hsList=[],remarks=[];
   for(const item of group.items){
    const r=current++;applyRowStyle(ws,r,styles.item,region.lastCol);entries.push({row:r,item});
    ws.getCell(`B${r}`).value=item.name;if(item.desc){const c=ws.getCell(`C${r}`);c.value=item.desc;c.alignment={...c.alignment,horizontal:'left',wrapText:true};}
@@ -497,14 +506,21 @@ function fillPackingSheet(ws,rows,region,hsCol=false){
    ws.getCell(`G${r}`).value=item.pkgs;ws.getCell(`H${r}`).value=item.L;ws.getCell(`I${r}`).value=item.W;ws.getCell(`J${r}`).value=item.H;
    if(item.kg)ws.getCell(`L${r}`).value=item.kg;
    // A box row has no unit of its own: it continues its item's, so the UNIT run spans the item's boxes.
-   units.push(item.auxiliary?parents.get(item.parentId).unit:item.unit);hsList.push(item.hs);
+   units.push(item.auxiliary?parents.get(item.parentId).unit:item.unit);hsList.push(item.hs);remarks.push(item.remark);
    const cbm=(item.L??0)*(item.W??0)*(item.H??0)/1e9;
    setFormula(ws.getCell(`K${r}`),`(H${r}*I${r}*J${r})/10^9`,cbm);
    setFormula(ws.getCell(`M${r}`),`L${r}*G${r}`,(item.kg??0)*(item.pkgs??0));setFormula(ws.getCell(`N${r}`),`K${r}*G${r}`,cbm*(item.pkgs??0));
   }
   mergePo(ws,entries);
   // UNIT and HSCODE: consecutive rows of the group with the same value share one merged cell.
-  mergeRuns(ws,'F',first,units);if(hsCol)mergeRuns(ws,'P',first,hsList);
+  mergeRuns(ws,'F',first,units);if(hsCol){mergeRuns(ws,'P',first,hsList);
+   // Remark: one block per declaration; its rows together must be tall enough for the 4+ wrapped lines.
+   const perLine=Math.max(1,Math.floor((ws.getColumn('O').width||10)*0.40));
+   for(const [a,b] of mergeRuns(ws,'O',first,remarks)){
+    const lines=ws.getCell(`O${a}`).value.split('\n').reduce((n,t)=>n+Math.max(1,Math.ceil(t.length/perLine)),0),n=b-a+1;
+    let have=0;for(let r=a;r<=b;r++)have+=ws.getRow(r).height||0;
+    if(have<lines*34+12)for(let r=a;r<=b;r++)ws.getRow(r).height=(ws.getRow(r).height||0)+(lines*34+12-have)/n;
+   }}
   // Unnamed continuation cartons share the item's name and description cells; "BOX 2/2 …" rows keep their own name.
   for(const parent of parents.values())if(parent.end>parent.start)for(const col of [...(parent.namedBox?[]:['B','C']),'D',...(parent.ownQty?[]:['E'])])ws.mergeCells(`${col}${parent.start}:${col}${parent.end}`);
   // A name merged over several rows needs its height only once: spread it over those rows.

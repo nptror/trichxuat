@@ -77,7 +77,9 @@ async function main() {
   // Customs declaration (VNACCS layout): labels with values to their right, goods lines marked <01>, <02>; VN numbers.
   const line = (r, rows) => rows.map(([c, v]) => [r, c, v]);
   const declaration = (soTK, items, gross = '') => {
-    const cells = [[0, 2, 'Số tờ khai'], [0, 5, soTK], [3, 2, 'Tổng trọng lượng hàng (Gross)'], [3, 8, gross], [3, 12, 'KGM']];
+    const cells = [[0, 2, 'Số tờ khai'], [0, 5, soTK], [3, 2, 'Tổng trọng lượng hàng (Gross)'], [3, 8, gross], [3, 12, 'KGM'],
+      [4, 2, 'Mã loại hình'], [4, 5, 'B11 Xuất kinh doanh'], [5, 2, 'Ngày đăng ký'], [5, 5, '9/11/2026 10:00:00'],
+      [6, 2, 'Tên cơ quan Hải quan tiếp nhận tờ khai'], [6, 5, 'HQTTHUAN'], [7, 2, 'Địa điểm lưu kho'], [7, 5, '02PJW02']];
     items.forEach(([hs, desc, qty, unit, price], i) => {
       const r = 10 + i * 8;
       cells.push(...line(r, [[2, `<0${i + 1}>`]]), ...line(r + 2, [[2, 'Mã số hàng hóa'], [5, hs], [11, 'Mã quản lý riêng']]), ...line(r + 3, [[2, 'Mô tả hàng hóa'], [5, desc]]),
@@ -148,6 +150,16 @@ async function main() {
   assert.deepEqual(grossOf(100, 60).map(g => [g.soTK, g.tool, g.gross]), [['309000000001', 620, 600]], 'lệch → báo');
   assert.deepEqual(grossOf(100, null), [], 'a matched row without KG: nothing to compare');
   assert.deepEqual(grossOf(0, 0, `[{id:'a',code:'AAA-1',qty:4,pkgs:4,kgCbm:999}]`), [], 'BBB-2 of the declaration is not in this cont: skipped');
+  // DO Remark: "FROM {factory}" (CBM FAC column) + declaration block, merged over the rows of one declaration; no FAC → no FROM line.
+  const remarkOut = vm.runInContext(`fillTemplate(template, catalogRows([
+    {id:'a',group:0,po:'1',name:'A',code:'BS541-CH-A',qty:4,pkgs:4,fac:'NHF'},
+    {id:'b',group:0,po:'1',name:'B',code:'LC5481-A2',qty:2,pkgs:2,fac:'NHF'},
+    {id:'c',group:0,po:'2',name:'C',code:'54P304XA-03-003',qty:100,pkgs:10,fac:''}], new Map(), decl), readHeader(template))`, context);
+  const remarkDo = remarkOut.getWorksheet('DO');
+  assert.equal(remarkDo.getCell('O17').value, 'FROM NHF\nTK 309154371210 - B11\nDATE: 09/11/2026\nHQTTHUAN / 02PJW02');
+  assert.ok(remarkDo.model.merges.includes('O17:O18'), 'one Remark block over both rows of the declaration');
+  assert.equal(remarkDo.getCell('O19').value, 'TK 309154371210 - B11\nDATE: 09/11/2026\nHQTTHUAN / 02PJW02');
+  assert.ok(remarkDo.getRow(19).height >= 3 * 34 + 12, 'a single-row Remark is tall enough for its 3 lines');
   console.log('PASS: declarations (VN numbers, units, code boundaries, quantity tie-break, fallback, DO/PKL column C); shifted DO columns;');
   console.log('PASS: real template export; three sheet orders; content preservation; reload; non-default outline settings; download wiring.');
 }

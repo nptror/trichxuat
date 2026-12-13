@@ -53,6 +53,7 @@ const book = rows => { const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('
     ['65789', 1, '', '', 2, 1, 1134, 366, 582],
   ]);
   assert.deepEqual(p.totals, { qty: 124, pkgs: 63 });
+  assert.deepEqual(p.rows.map(r => r.fac), ['NHF', 'SKVN', 'SKVN'], 'FAC is written once per block and carried down');
   assert.deepEqual(p.rows.map(r => r.auxiliary), [false, false, true]);
   // An unmerged size header must not silently read the neighbouring columns as dimensions.
   ws.unMergeCells('H2:J2');
@@ -182,6 +183,7 @@ for (const split of [false, true]) {
   const p = parse(wb);
   assert.deepEqual(p.conts.map(c => [c.name, c.sets, c.carton, c.booking, c.seal]), [
     ['TOTAL', 'H', 'I', '', ''], ['Cont 17 KNQ', 'J', 'K', '281522050', 'MRSU5765067 / ML-VN1136120'], ['the remaining', 'L', 'M', '', '']], `split=${split}`);
+  assert.deepEqual(p.rows.map(r => r.fac), ['', '', ''], 'no FAC column: factory stays empty');
   assert.deepEqual(p.rows.map(r => r.kgCbm), [60, 37, 112], 'optional KG column is read per row, boxes included');
   assert.deepEqual(p.rows.map(r => [r.po, r.code, r.qty, r.pkgs, r.auxiliary]), [['65407', '86Y002XB146', 133, 133, false], ['65407', '', null, 133, true], ['65407', '86A016XB137', 128, 128, false]]);
   context.wb = wb;
