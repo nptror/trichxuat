@@ -8,6 +8,7 @@
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#202b29;background:#f4f6f5;font-size:14px;accent-color:#176b53}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{border:1px solid #cbd5d1;border-radius:6px;background:white;padding:9px 14px;cursor:pointer;color:inherit}button:hover:not(:disabled){background:#edf4f0}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:#176b53;color:white;border-color:#176b53}button.primary:hover:not(:disabled){background:#11513f}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #2b9878;outline-offset:3px}header{background:white;border-bottom:1px solid #dce3df;padding:22px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px}h1{font-size:23px;margin:0 0 5px;letter-spacing:-.6px}p{margin:0;color:#63716b;line-height:1.6}.privacy{font-size:12px;color:#176b53;background:#edf5f0;padding:8px 12px;border-radius:5px;white-space:nowrap}main{padding:24px 30px;max-width:1800px;margin:auto}.import{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}.import small{font-size:12.5px;color:#556660;background:#ffffff;padding:7px 15px;border-radius:20px;border:1px solid #dce3df;box-shadow:0 1px 3px rgba(0,0,0,0.03);overflow-wrap:anywhere}.upload{position:relative;display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#0d4536 0%,#166a52 52%,#1e8467 100%);color:#ffffff;padding:10px 22px;font-size:13.5px;font-weight:600;letter-spacing:.25px;border-radius:9px;border:1px solid rgba(255,255,255,.2);box-shadow:0 4px 15px -1px rgba(18,78,63,.4),0 1px 3px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.3);cursor:pointer;transition:all .25s cubic-bezier(.16,1,.3,1);user-select:none;overflow:hidden}.upload::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-100%);transition:transform .65s cubic-bezier(.2,.8,.2,1);pointer-events:none}.upload:hover{background:linear-gradient(135deg,#0a3a2d 0%,#135d48 52%,#1b7a5e 100%);transform:translateY(-2px);box-shadow:0 8px 24px -2px rgba(18,78,63,.48),0 3px 8px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.38)}.upload:hover::before{transform:translateX(100%)}.upload:active{transform:translateY(0);box-shadow:0 3px 10px rgba(18,78,63,.35),inset 0 1px 2px rgba(0,0,0,.2)}.upload .upload-icon{width:17px;height:17px;flex-shrink:0;stroke:currentColor;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2));transition:transform .25s ease}.upload:hover .upload-icon{transform:translateY(-2px)}.upload:focus-within{outline:3px solid #2b9878;outline-offset:3px}.upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.upload:has(input:disabled){opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{padding:6px 12px;font-size:13px}.tabs button[aria-pressed=true]{background:#176b53;color:white;border-color:#176b53}#sheetView table{width:auto;min-width:100%}#sheetView th{background:#eef1ef;height:auto;font-weight:500;color:#748079;font-size:11px;padding:4px 8px}#sheetView td{padding:4px 8px;font-size:12px;text-align:left;white-space:pre-wrap;min-width:40px}#sheetView td.formula{background:#eef6ff}#sheetView td.formula small{display:block;font-size:10px;color:#3d6a9e;font-family:ui-monospace,Consolas,monospace}.drop{border:1px dashed #9eafa7;background:white;border-radius:8px;padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}.drop h2{font-size:17px}.drop input{width:100%;max-width:100%;border:1px solid #dce3df;border-radius:6px;padding:8px;background:#f8faf9;font-size:13px}.drop input::file-selector-button{font:inherit;border:0;border-radius:4px;padding:7px 10px;margin-right:10px;background:#e5eee9;color:#17533f;cursor:pointer}.drop small{color:#63716b;overflow-wrap:anywhere}.section-title,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h2{font-size:15px;margin:0}.count{font-size:12px;color:#63716b}.header-panel{background:white;border:1px solid #dce3df;border-radius:8px;padding:20px;margin-bottom:22px}.section-title{margin-bottom:16px}.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}label.field{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600}.field input,.field select{min-width:0;width:100%;padding:9px 10px;border:1px solid #cbd5d1;border-radius:5px;background:white;color:#202b29}.field input:disabled{background:#f4f6f5;color:#748079}.field.wide{grid-column:span 2}.field small{font-size:11px;font-weight:400;color:#748079}.toolbar{margin:16px 0 12px}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.summary{display:flex;gap:20px;flex-wrap:wrap;color:#63716b;font-size:13px}.summary b{color:#202b29;font-size:16px}.hint{font-size:12px;margin:9px 0}.table-wrap{overflow:auto;max-height:58vh;background:white;border:1px solid #cbd5d1;border-radius:6px;min-height:210px}table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}th{background:#ffff00;position:sticky;top:0;z-index:2;height:46px;white-space:nowrap}th,td{border-right:1px solid #d4d9d6;border-bottom:1px solid #d4d9d6;padding:10px;text-align:center;vertical-align:middle;white-space:pre-wrap;overflow-wrap:anywhere}td.name{text-align:left;min-width:360px;width:45%}td.code{min-width:150px}td.num{min-width:75px;font-variant-numeric:tabular-nums}tr.aux td{background:#f0f6f3}.badge{font-size:10px;padding:3px 6px;display:inline-block;border-radius:4px;background:#dfece5;color:#31624d;white-space:nowrap;margin-bottom:5px}.group td{background:#e7eee9;text-align:left;font-weight:600;padding:8px 12px}.total td{background:#fafbea;font-weight:700}#empty{text-align:center;padding:55px 20px}#empty strong{display:block;margin-bottom:8px}.message{padding:11px 14px;border-radius:5px;margin:10px 0;line-height:1.5}.error{background:#fff0ee;color:#9a2828;border:1px solid #f0d1ca}.notice{background:#fff8df;color:#725716;border:1px solid #e7dbb0}#status{font-size:13px;color:#176b53;min-height:23px;margin-bottom:8px}footer{font-size:12px;color:#748079;display:flex;justify-content:space-between;gap:12px;margin-top:12px}#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#203c31;color:white;padding:12px 20px;border-radius:7px;z-index:20;box-shadow:0 5px 20px #142a2426}[hidden]{display:none!important}@media(max-width:1000px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){header{padding:20px;align-items:flex-start;flex-direction:column}main{padding:18px}.import{grid-template-columns:1fr;gap:14px}h1{font-size:21px}.privacy{white-space:normal}.fields{grid-template-columns:1fr}.field.wide{grid-column:auto}footer{flex-direction:column}.header-panel{padding:16px}}
 button.danger{color:#b42318;border-color:#e8a29b}button.danger:hover:not(:disabled){background:#fdecea}button.danger.solid{background:#b42318;color:#fff;border-color:#b42318}button.danger.solid:hover:not(:disabled){background:#912018}
+.header-panel>summary{display:flex;align-items:center;gap:14px;flex-wrap:wrap;cursor:pointer}.header-panel>summary h2{display:inline}.header-panel[open]>summary{margin-bottom:16px}
 .upload.alt{background:#fff;color:#176b53;border:1px solid #cbd5d1;box-shadow:none}td.miss{background:#fff1d6}
 .map-panel{background:#fff;border:1px solid #dce3df;border-radius:8px;padding:10px 14px;margin-bottom:16px}.map-panel summary{cursor:pointer;font-weight:600}.map-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px}.map-form .field{width:170px}.map-form input{padding:9px;border:1px solid #cbd5d1;border-radius:5px}
 #dropOverlay{position:fixed;inset:12px;z-index:30;display:flex;align-items:center;justify-content:center;background:#176b53e6;color:#fff;font-size:22px;font-weight:600;border:3px dashed #fff;border-radius:14px;pointer-events:none}
@@ -24,17 +25,20 @@ button.danger{color:#b42318;border-color:#e8a29b}button.danger:hover:not(:disabl
 <div id="cbmError" class="message error" role="alert" hidden></div>
 <details id="mapPanel" class="map-panel" hidden><summary>Chọn cột thủ công · dùng khi tool nhận sai hoặc không nhận được cột</summary><form id="mapForm" class="map-form"><label class="field" for="mapRow">Dòng tiêu đề<input id="mapRow" type="number" min="1" step="1" value="1" required></label><div id="mapFields" class="map-form"></div><button class="primary" type="submit">Đọc lại theo cột đã chọn</button></form></details>
 <div id="libraryError" class="message error" role="alert" hidden></div>
-<section class="header-panel" aria-labelledby="headerTitle">
- <div class="section-title"><h2 id="headerTitle">Thông tin chứng từ</h2><div class="actions"><span id="headerOrigin" class="count">Chọn template để điền thông tin.</span><button id="resetHeader" disabled>Lấy lại từ template</button></div></div>
+<details id="headerPanel" class="header-panel">
+ <summary><h2 id="headerTitle">Thông tin chứng từ</h2><span id="headerSummary" class="count"></span></summary>
+ <div class="section-title"><span></span><div class="actions"><span id="headerOrigin" class="count">Chọn template để điền thông tin.</span><button id="resetHeader" disabled>Lấy lại từ template</button></div></div>
  <form id="headerForm" class="fields" autocomplete="off"></form>
  <p class="hint">Thông tin sửa được lưu trên trình duyệt cho lần dùng sau. “Lấy lại từ template” khôi phục dữ liệu của mẫu đang chọn.</p>
  <div id="storageNotice" class="message notice" role="status" hidden></div>
-</section>
+</details>
 <div id="status" role="status">Đang nạp template. Chọn file CBM để bắt đầu.</div>
 <section aria-labelledby="previewTitle">
  <div class="toolbar"><div><h2 id="previewTitle">Xem trước hàng đóng container</h2><p id="previewInfo" class="hint">Chưa có dữ liệu.</p></div><button id="exportButton" class="primary" disabled>Xuất Excel</button></div>
  <div id="summary" class="summary"><span>Tổng QTY <b id="qtyTotal">—</b></span><span>Tổng PKGS <b id="pkgsTotal">—</b></span><span id="groupCount"></span></div>
  <p class="hint">Dòng “Thùng phụ” được gộp với hàng chính trong DO/PKL, không tạo dòng riêng trong INV.</p>
+ <div id="totalCheck" class="message error" role="alert" hidden></div>
+ <div id="catalogMissing" class="message notice" role="status" hidden></div>
  <div id="exportError" class="message error" role="alert" hidden></div>
  <div class="tabs" role="group" aria-label="Chế độ xem"><button id="modeCbm" aria-pressed="true">Dữ liệu CBM</button><button id="modeFile" aria-pressed="false" disabled>Xem trước file xuất</button></div>
  <div id="fileView" hidden><div id="sheetTabs" class="tabs" role="group" aria-label="Sheet"></div><div id="sheetView" class="table-wrap" tabindex="0" aria-label="Xem trước sheet"></div></div>
@@ -151,7 +155,7 @@ function catalogRows(rows,catalog){
  return rows.map(row=>{
   if(row.auxiliary)box++;else{main=row;box=0;}
   const e=catalog?.get(main?.code)??{};
-  return {...row,unit:e.unit??null,hs:e.hs??null,price:e.price??null,kg:e.kg?.[box]??null};
+  return {...row,catalogCode:main?.code??'',unit:e.unit??null,hs:e.hs??null,price:e.price??null,kg:e.kg?.[box]??null};
  });
 }
 function parseCbm(wb,opts={}){
@@ -297,7 +301,10 @@ function parseCbm(wb,opts={}){
  const kept=rows.filter(r=>r.keep).map(({keep,...r})=>r);
  if(!kept.length)throw new Error(`Không có hàng nào trong cột ${cont.name} của sheet ${ws.name}.`);
  const totals={qty:kept.reduce((s,r)=>s+(r.qty??0),0),pkgs:kept.reduce((s,r)=>s+(r.pkgs??0),0)};
- return {rows:kept,groups:groups.map((g,index)=>({...g,index})).filter(g=>kept.some(r=>r.group===g.index)),totals,title,sheetName:ws.name,sheets,conts,contIndex,totalRow,map:m||{row:labelRow,...columns,sets:cont.sets,carton:cont.carton}};
+ // What the CBM's own total row says for this cont, to cross-check the rows read; null when it has no usable number.
+ const fileTotal=col=>{try{return numeric(read(`${col}${totalRow}`),'');}catch{return null;}};
+ const fileTotals={qty:fileTotal(cont.sets),pkgs:fileTotal(cont.carton)};
+ return {rows:kept,groups:groups.map((g,index)=>({...g,index})).filter(g=>kept.some(r=>r.group===g.index)),totals,fileTotals,title,sheetName:ws.name,sheets,conts,contIndex,totalRow,map:m||{row:labelRow,...columns,sets:cont.sets,carton:cont.carton}};
 }
 function findRegion(ws,config){
  let total=null,final=null;
@@ -517,16 +524,24 @@ function updateReady(){
  else if(state.loading.cbm||state.loading.template)$('status').textContent='Đang đọc file Excel…';
  else if(state.parsed&&state.template)$('status').textContent='Sẵn sàng xuất Excel. Kiểm tra thông tin chứng từ trước khi tải.';
  else $('status').textContent=!state.template?'Không nạp được template.':'Chọn file CBM để xem dữ liệu.';
+ if($('field-booking')){const h=formHeader();$('headerSummary').textContent=`Booking: ${h.booking||'chưa nhập'} · Invoice: ${h.invoiceNo||'—'} · Cont/Seal: ${h.contSeal||'—'}`;}
  try{$('exportName').textContent=state.cbmName?`File xuất: ${exportFilename(formHeader().booking,state.cbmName)}`:'Tên file xuất theo Booking và tên cont trong file CBM.';}catch{$('exportName').textContent='Nhập Booking để đặt tên file xuất.';}
 }
 function renderPreview(){
  const parsed=state.parsed;$('empty').hidden=!!parsed;
- if(!parsed){$('previewBody').replaceChildren();$('qtyTotal').textContent='—';$('pkgsTotal').textContent='—';$('groupCount').textContent='';$('previewInfo').textContent='Chưa có dữ liệu.';return;}
+ if(!parsed){showMessage('totalCheck','');showMessage('catalogMissing','');$('previewBody').replaceChildren();$('qtyTotal').textContent='—';$('pkgsTotal').textContent='—';$('groupCount').textContent='';$('previewInfo').textContent='Chưa có dữ liệu.';return;}
  const {totals}=parsed,rows=catalogRows(parsed.rows,state.catalog),groups=orderedGroups(rows);
  // Catalog columns: a box row has no unit or price of its own; yellow marks a value the catalog lacks.
  const catalogKeys=r=>r.auxiliary?['kg','hs']:['unit','kg','hs','price'],flag=!!state.catalog.size;
  const missing=rows.filter(r=>catalogKeys(r).some(k=>blank(r[k]))).length;
- $('previewInfo').textContent=`${rows.length} dòng DO/PKL · ${rows.filter(r=>!r.auxiliary).length} dòng INV · ${rows.filter(r=>r.auxiliary).length} thùng phụ${flag?` · ${missing} dòng thiếu dữ liệu danh mục`:''}`;
+ const {fileTotals}=parsed,checked=['qty','pkgs'].filter(k=>fileTotals?.[k]!=null),diff=checked.filter(k=>fileTotals[k]!==totals[k]);
+ const check=!checked.length?' · file CBM không có số tổng để đối chiếu':diff.length?'':` · khớp dòng tổng file CBM (dòng ${parsed.totalRow})`;
+ $('previewInfo').textContent=`${rows.length} dòng DO/PKL · ${rows.filter(r=>!r.auxiliary).length} dòng INV · ${rows.filter(r=>r.auxiliary).length} thùng phụ${flag?` · ${missing} dòng thiếu dữ liệu danh mục`:''}${check}`;
+ showMessage('totalCheck',diff.length?`Tổng không khớp dòng tổng của file CBM (dòng ${parsed.totalRow}): ${diff.map(k=>`${k==='qty'?'QTY':'PKGS'} tool đọc ${numberFormat.format(totals[k])}, file ghi ${numberFormat.format(fileTotals[k])}`).join(' · ')}. Kiểm tra dòng bị sót hoặc công thức tổng trước khi xuất.`:'');
+ // Missing catalog values listed per CODE (a box row counts under its main item's code).
+ const gaps=new Map(),label={unit:'UNIT',kg:'KG',hs:'HS',price:'giá'};
+ if(flag)for(const r of rows)for(const k of catalogKeys(r))if(blank(r[k])){const code=r.catalogCode||`(không CODE, dòng ${r.sourceRow})`;if(!gaps.has(code))gaps.set(code,new Set());gaps.get(code).add(label[k]);}
+ showMessage('catalogMissing',gaps.size?`${gaps.size} mã thiếu dữ liệu danh mục: ${[...gaps].map(([code,keys])=>`${code} (${[...keys].join(', ')})`).join(' · ')}`:'');
  const catalogCells=r=>['unit','kg','hs','price'].map(k=>!catalogKeys(r).includes(k)?'<td></td>':blank(r[k])?`<td class="${flag?'miss':''}"></td>`:`<td class="num">${escapeHTML(typeof r[k]==='number'&&k!=='hs'?numberFormat.format(r[k]):r[k])}</td>`).join('');
  $('qtyTotal').textContent=numberFormat.format(totals.qty);$('pkgsTotal').textContent=numberFormat.format(totals.pkgs);$('groupCount').textContent=`${groups.length} nhóm nhà máy`;
  $('previewBody').innerHTML=groups.map((group,index)=>{
@@ -636,7 +651,7 @@ async function exportFile(){
   const url=URL.createObjectURL(new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   const link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
   toast('Đã tạo Excel gồm DO, PKL và INV.');
- }catch(error){showMessage('exportError',`Không thể xuất Excel: ${error.message}`);}
+ }catch(error){showMessage('exportError',`Không thể xuất Excel: ${error.message}`);if(!formHeader().booking.trim()){$('headerPanel').open=true;$('field-booking').focus();}}
  finally{state.exporting=false;updateReady();}
 }
 $('cbmFile').addEventListener('change',e=>loadFile('cbm',e.target.files[0]));

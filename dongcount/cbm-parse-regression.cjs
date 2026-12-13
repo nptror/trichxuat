@@ -146,6 +146,7 @@ const [wb] = book([
 const p = parse(wb);
 assert.equal(p.totalRow, 5);
 assert.deepEqual(p.rows.map(r => [r.code, r.qty, r.pkgs]), [['S1', 3, 3], ['C1', 2, 1]]);
+assert.deepEqual(p.fileTotals, { qty: 5, pkgs: 4 }, 'total row figures are read for the cross-check');
 }
 // No TOTAL row at all: the table ends after the last item.
 {
@@ -155,6 +156,7 @@ const [wb] = book([
 ['Sofa', 'S1', 2000, 900, 800, 3, 3],
 ]);
 assert.deepEqual(parse(wb).rows.map(r => r.code), ['S1']);
+assert.deepEqual(parse(wb).fileTotals, { qty: null, pkgs: null }, 'no total row: nothing to cross-check');
 }
 // Unknown header names: auto detection fails; the manual column picker (opts.map) reads them, carton left of sets, no TOTAL row.
 {
