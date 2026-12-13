@@ -76,8 +76,8 @@ async function main() {
   assert.equal(INV.getCell('G27').value.result, 1300, 'INV total amount');
   // Customs declaration (VNACCS layout): labels with values to their right, goods lines marked <01>, <02>; VN numbers.
   const line = (r, rows) => rows.map(([c, v]) => [r, c, v]);
-  const declaration = (soTK, items) => {
-    const cells = [[0, 2, 'Số tờ khai'], [0, 5, soTK]];
+  const declaration = (soTK, items, gross = '') => {
+    const cells = [[0, 2, 'Số tờ khai'], [0, 5, soTK], [3, 2, 'Tổng trọng lượng hàng (Gross)'], [3, 8, gross], [3, 12, 'KGM']];
     items.forEach(([hs, desc, qty, unit, price], i) => {
       const r = 10 + i * 8;
       cells.push(...line(r, [[2, `<0${i + 1}>`]]), ...line(r + 2, [[2, 'Mã số hàng hóa'], [5, hs], [11, 'Mã quản lý riêng']]), ...line(r + 3, [[2, 'Mô tả hàng hóa'], [5, desc]]),
@@ -92,11 +92,11 @@ async function main() {
   context.d1 = declaration('309154371210', [['94016100', 'Ghế sofa Stool, QC: 47*42*64 cm. Hàng mới 100% BS541-CH-A#&VN', '4', 'PCE', '156,4'],
     ['94016100', 'Ghế sofa Lounge, Hàng mới 100% LC5481-A2#&VN', '2', 'PCE', '270'],
     ['68109900', 'NH8069_Đá thạch anh nhân tạo#&VN', '108,19', 'MTK', '307,65'],
-    ['83024290', 'Khung chân bàn, P/N: 54P304XA-03-003, KT:19', '100', 'PCE', '10']]);
+    ['83024290', 'Khung chân bàn, P/N: 54P304XA-03-003, KT:19', '100', 'PCE', '10']], '2.403,5');
   context.d2 = declaration('309168535600', [['94039990', 'Chân trong bằng sắt, P/N: 54P304XA-03-003, KT:19', '125', 'PCE', '12']]);
   const decl = vm.runInContext('decl=new Map([readDeclaration(d1),readDeclaration(d2)].map(d=>[d.soTK,d]))', context);
   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(decl.get("309154371210").items[2])', context)),
-    { desc: 'NH8069_Đá thạch anh nhân tạo#&VN', hs: 68109900, qty: 108.19, unit: 'M2', price: 307.65 }, 'VN numbers, MTK → M2');
+    { soTK: '309154371210', desc: 'NH8069_Đá thạch anh nhân tạo#&VN', hs: 68109900, qty: 108.19, unit: 'M2', price: 307.65 }, 'VN numbers, MTK → M2');
   const rowsWithDecl = JSON.parse(vm.runInContext(`JSON.stringify(catalogRows([
     {id:'a',code:'LC5481-A',qty:2},{id:'b',code:'BS541-CH-A',qty:4},{id:'c',code:'',auxiliary:true,qty:null},
     {id:'d',code:'54P304XA-03-003',qty:125},{id:'e',code:'54P304XA-03-003',qty:100},{id:'f',code:'19A814LA065',qty:1}], catalog, decl))`, context));
@@ -125,6 +125,29 @@ async function main() {
   assert.deepEqual([inv.getCell('D24').value, inv.getCell('G24').value.result, inv.getCell('D25').value.result], [122, 2263.1, 122]);
   assert.deepEqual([doWs.getCell('E17').value, doWs.getCell('E18').value, doWs.getCell('E19').value.result], [120, 2, 122]);
   assert.ok(doWs.getCell('B18').isMerged && doWs.getCell('D18').isMerged && !doWs.getCell('E18').isMerged, 'name/code shared, QTY own');
+  // UNIT and HSCODE merge over consecutive equal values within a group; a different value starts a new cell.
+  const runOut = vm.runInContext(`fillTemplate(template, [
+    {id:'a',group:0,po:'1',name:'A',code:'A',qty:1,pkgs:1,unit:'PCS',hs:94016100},
+    {id:'a2',group:0,po:'1',name:'BOX 2/2',code:'',auxiliary:true,parentId:'a',qty:null,pkgs:1,hs:94016100},
+    {id:'b',group:0,po:'1',name:'B',code:'B',qty:1,pkgs:1,unit:'PCS',hs:94016100},
+    {id:'c',group:0,po:'2',name:'C',code:'C',qty:1,pkgs:1,unit:'PCS',hs:83024290}], readHeader(template))`, context);
+  const runDo = runOut.getWorksheet('DO'), merges = runDo.model.merges;
+  assert.ok(merges.includes('F17:F20'), 'UNIT PCS over all four rows, box row included');
+  assert.ok(merges.includes('P17:P19') && !merges.some(m => /^P20:/.test(m)), 'HSCODE splits where the code changes');
+  assert.deepEqual([runDo.getCell('F17').value, runDo.getCell('P17').value, runDo.getCell('P20').value], ['PCS', 94016100, 83024290]);
+  assert.ok(runOut.getWorksheet('PKL').model.merges.includes('F17:F20'), 'PKL UNIT merged too');
+  assert.ok(runOut.getWorksheet('INV').model.merges.includes('E24:E26') && runOut.getWorksheet('INV').getCell('E24').value === 'PCS', 'INV UNIT merged over its three items');
+  // Gross check: KG × cartons of the matched goods vs the declaration's Gross; skipped when part of the declaration is not in this cont.
+  assert.equal(vm.runInContext('decl.get("309154371210").gross', context), 2403.5, 'Gross read with VN number format');
+  context.d3 = declaration('309000000001', [['94016100', 'Ghế A, Hàng mới 100% AAA-1#&VN', '4', 'PCE', '10'], ['94016100', 'Ghế B, Hàng mới 100% BBB-2#&VN', '2', 'PCE', '10']], '600');
+  const grossOf = (kgA, kgB, rowsJs = null) => JSON.parse(vm.runInContext(`(() => { const decls = new Map([readDeclaration(d3)].map(d => [d.soTK, d]));
+    return JSON.stringify(grossCheck(catalogRows(${rowsJs ?? `[
+      {id:'a',code:'AAA-1',qty:4,pkgs:4,kgCbm:${kgA}},{id:'a2',code:'',auxiliary:true,parentId:'a',qty:null,pkgs:1,kgCbm:${kgA}},
+      {id:'b',code:'BBB-2',qty:2,pkgs:2,kgCbm:${kgB}}]`}, new Map(), decls), decls)); })()`, context));
+  assert.deepEqual(grossOf(100, 50), [], '4×100 + 1×100 + 2×50 = 600 = Gross');
+  assert.deepEqual(grossOf(100, 60).map(g => [g.soTK, g.tool, g.gross]), [['309000000001', 620, 600]], 'lệch → báo');
+  assert.deepEqual(grossOf(100, null), [], 'a matched row without KG: nothing to compare');
+  assert.deepEqual(grossOf(0, 0, `[{id:'a',code:'AAA-1',qty:4,pkgs:4,kgCbm:999}]`), [], 'BBB-2 of the declaration is not in this cont: skipped');
   console.log('PASS: declarations (VN numbers, units, code boundaries, quantity tie-break, fallback, DO/PKL column C); shifted DO columns;');
   console.log('PASS: real template export; three sheet orders; content preservation; reload; non-default outline settings; download wiring.');
 }

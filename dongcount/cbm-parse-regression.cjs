@@ -182,6 +182,7 @@ for (const split of [false, true]) {
   const p = parse(wb);
   assert.deepEqual(p.conts.map(c => [c.name, c.sets, c.carton, c.booking, c.seal]), [
     ['TOTAL', 'H', 'I', '', ''], ['Cont 17 KNQ', 'J', 'K', '281522050', 'MRSU5765067 / ML-VN1136120'], ['the remaining', 'L', 'M', '', '']], `split=${split}`);
+  assert.deepEqual(p.rows.map(r => r.kgCbm), [60, 37, 112], 'optional KG column is read per row, boxes included');
   assert.deepEqual(p.rows.map(r => [r.po, r.code, r.qty, r.pkgs, r.auxiliary]), [['65407', '86Y002XB146', 133, 133, false], ['65407', '', null, 133, true], ['65407', '86A016XB137', 128, 128, false]]);
   context.wb = wb;
   const cont = JSON.parse(vm.runInContext('JSON.stringify(parseCbm(wb,{cont:1}))', context));
