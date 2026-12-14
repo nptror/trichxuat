@@ -26,6 +26,13 @@ async function main() {
   }
   assert.equal(reproduced, 3, 'Pinned ExcelJS must reproduce the defect on all three export sheets');
   context.wb = wb;
+  // A cont shorter than the template must not keep the template's old rows below the new FINAL TOTAL.
+  for (const [name, labels] of [['DO', ['TOTAL', 'FINAL TOTAL']], ['PKL', ['TOTAL', 'FINAL TOTAL']], ['INV', ['TOTAL']]]) {
+    const ws = wb.getWorksheet(name), found = [];
+    ws.eachRow((row, r) => { const a = row.getCell(1).value; if (r > 16 && /TOTAL$/.test(String(a ?? ''))) found.push(a); });
+    assert.deepEqual(found, labels, `${name}: only the new TOTAL rows, no leftover template rows`);
+  }
+  assert.equal(wb.getWorksheet('DO').getCell('D21').value, null, 'old template item rows are gone');
   // Before the fix, inspect the actual raw export so this test fails on its bad order.
   const fixed = vm.runInContext('typeof writeExcelCompatibleBuffer', context) === 'function'
     ? await vm.runInContext('writeExcelCompatibleBuffer(wb)', context) : raw;
@@ -58,22 +65,6 @@ async function main() {
   const customZip = await JSZip.loadAsync(await vm.runInContext('writeExcelCompatibleBuffer(custom)', context));
   assert.match(await customZip.file('xl/worksheets/sheet1.xml').async('string'), /<outlinePr summaryBelow="0" summaryRight="0"\/><pageSetUpPr/);
   assert.match(html, /buffer=await writeExcelCompatibleBuffer\(wb\)/, 'Download handler must use the corrected writer');
-  // Catalog: the embedded template is itself a finished DO-PKL-INV file; CODE → unit/KG/HS from DO, price from INV.
-  vm.runInContext('catalog=readCatalog(template)', context);
-  assert.equal(vm.runInContext(`catalog.get('SC545-A - F').hs`, context), '94039990', 'HS text is trimmed');
-  const out = vm.runInContext(`fillTemplate(template, catalogRows([
-    {id:'a',group:0,po:'65395',name:'Vanity',code:'19A814LA065',qty:2,pkgs:3},
-    {id:'b',group:0,po:'65395',name:'',code:'',auxiliary:true,parentId:'a',qty:null,pkgs:3},
-    {id:'c',group:0,po:'64834',name:'Wardrobe',code:'S4606A501RA064',qty:4,pkgs:4},
-    {id:'d',group:0,po:'64834',name:'New item',code:'UNKNOWN',qty:1,pkgs:1}], catalog), readHeader(template))`, context);
-  const DO = out.getWorksheet('DO'), PKL = out.getWorksheet('PKL'), INV = out.getWorksheet('INV');
-  assert.deepEqual([DO.getCell('F17').value, DO.getCell('L17').value, DO.getCell('P17').value, DO.getCell('M17').value.result], ['SET', 130, 94035000, 390]);
-  assert.equal(DO.getCell('L18').value, null, 'box 2 has no KG in the catalog: stays blank, not the main box KG');
-  assert.equal(DO.getCell('P18').value, 94035000, 'box row takes its main item HS');
-  assert.deepEqual([PKL.getCell('F17').value, PKL.getCell('L17').value, PKL.getCell('P17').value], ['SET', 130, null]);
-  assert.deepEqual([INV.getCell('E25').value, INV.getCell('F25').value, INV.getCell('G25').value.result], ['SET', 325, 1300]);
-  assert.deepEqual([INV.getCell('E26').value, INV.getCell('F26').value], [null, null], 'unknown code stays blank');
-  assert.equal(INV.getCell('G27').value.result, 1300, 'INV total amount');
   // Customs declaration (VNACCS layout): labels with values to their right, goods lines marked <01>, <02>; VN numbers.
   const line = (r, rows) => rows.map(([c, v]) => [r, c, v]);
   const declaration = (soTK, items, gross = '') => {
@@ -98,27 +89,20 @@ async function main() {
   context.d2 = declaration('309168535600', [['94039990', 'Chân trong bằng sắt, P/N: 54P304XA-03-003, KT:19', '125', 'PCE', '12']]);
   const decl = vm.runInContext('decl=new Map([readDeclaration(d1),readDeclaration(d2)].map(d=>[d.soTK,d]))', context);
   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(decl.get("309154371210").items[2])', context)),
-    { soTK: '309154371210', desc: 'NH8069_Đá thạch anh nhân tạo#&VN', hs: 68109900, qty: 108.19, unit: 'M2', price: 307.65 }, 'VN numbers, MTK → M2');
+    { soTK: '309154371210', stt: 3, desc: 'NH8069_Đá thạch anh nhân tạo#&VN', hs: 68109900, qty: 108.19, unit: 'M2', price: 307.65 }, 'VN numbers, MTK → M2');
   const rowsWithDecl = JSON.parse(vm.runInContext(`JSON.stringify(catalogRows([
     {id:'a',code:'LC5481-A',qty:2},{id:'b',code:'BS541-CH-A',qty:4},{id:'c',code:'',auxiliary:true,qty:null},
-    {id:'d',code:'54P304XA-03-003',qty:125},{id:'e',code:'54P304XA-03-003',qty:100},{id:'f',code:'19A814LA065',qty:1}], catalog, decl))`, context));
+    {id:'d',code:'54P304XA-03-003',qty:125},{id:'e',code:'54P304XA-03-003',qty:100},{id:'f',code:'19A814LA065',qty:1}], decl))`, context));
   assert.equal(rowsWithDecl[0].desc, null, 'LC5481-A must not match LC5481-A2');
   assert.deepEqual([rowsWithDecl[1].desc.slice(0, 14), rowsWithDecl[1].unit, rowsWithDecl[1].price, rowsWithDecl[1].hs], ['Ghế sofa Stool', 'PCS', 156.4, 94016100]);
   assert.equal(rowsWithDecl[2].desc, null, 'box row gets no description');
   assert.deepEqual([rowsWithDecl[3].price, rowsWithDecl[4].price], [12, 10], 'same code on two declarations: matched by quantity');
-  assert.deepEqual([rowsWithDecl[5].desc, rowsWithDecl[5].unit, rowsWithDecl[5].hs], [null, 'SET', 94035000], 'no declaration: falls back to the DO-PKL-INV catalog');
-  const declOut = vm.runInContext(`fillTemplate(template, catalogRows([{id:'b',group:0,po:'65144',name:'Stool',code:'BS541-CH-A',qty:4,pkgs:4}], catalog, decl), readHeader(template))`, context);
+  assert.deepEqual([rowsWithDecl[5].desc, rowsWithDecl[5].unit, rowsWithDecl[5].hs], [null, null, null], 'no declaration: left blank (yellow in the preview)');
+  const declOut = vm.runInContext(`fillTemplate(template, catalogRows([{id:'b',group:0,po:'65144',name:'Stool',code:'BS541-CH-A',qty:4,pkgs:4}], decl), readHeader(template))`, context);
   assert.match(declOut.getWorksheet('DO').getCell('C17').value, /^Ghế sofa Stool/, 'DO column C: Vietnamese description');
   assert.match(declOut.getWorksheet('PKL').getCell('C17').value, /^Ghế sofa Stool/, 'PKL column C: Vietnamese description');
   assert.deepEqual([declOut.getWorksheet('DO').getCell('P17').value, declOut.getWorksheet('INV').getCell('E24').value, declOut.getWorksheet('INV').getCell('F24').value], [94016100, 'PCS', 156.4]);
   assert.throws(() => vm.runInContext('readDeclaration(XLSX.read(XLSX.write(XLSX.utils.book_new(),{type:"buffer",bookType:"xls"})))', context), /./);
-  // A finished file with an extra notes column in front of DO still reads: columns are found by header.
-  const shifted = vm.runInContext('cloneWorkbook(template)', context);
-  // ExcelJS spliceColumns corrupts merged cells, so unmerge before inserting the notes column.
-  for (const m of [...shifted.getWorksheet('DO').model.merges]) shifted.getWorksheet('DO').unMergeCells(m);
-  shifted.getWorksheet('DO').spliceColumns(1, 0, []);
-  context.shifted = shifted;
-  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(readCatalog(shifted).get("19A814LA065"))', context)), JSON.parse(vm.runInContext('JSON.stringify(catalog.get("19A814LA065"))', context)));
   // INV QTY is written (G = F*D recalculates in Excel) and includes an extra carton's own quantity; DO keeps it on its row.
   const extraOut = vm.runInContext(`fillTemplate(template, [
     {id:'m',group:0,po:'65789',name:'Vanity Base',code:'86P801XC',qty:120,pkgs:30,price:18.55},
@@ -145,7 +129,7 @@ async function main() {
   const grossOf = (kgA, kgB, rowsJs = null) => JSON.parse(vm.runInContext(`(() => { const decls = new Map([readDeclaration(d3)].map(d => [d.soTK, d]));
     return JSON.stringify(grossCheck(catalogRows(${rowsJs ?? `[
       {id:'a',code:'AAA-1',qty:4,pkgs:4,kgCbm:${kgA}},{id:'a2',code:'',auxiliary:true,parentId:'a',qty:null,pkgs:1,kgCbm:${kgA}},
-      {id:'b',code:'BBB-2',qty:2,pkgs:2,kgCbm:${kgB}}]`}, new Map(), decls), decls)); })()`, context));
+      {id:'b',code:'BBB-2',qty:2,pkgs:2,kgCbm:${kgB}}]`}, decls), decls)); })()`, context));
   assert.deepEqual(grossOf(100, 50), [], '4×100 + 1×100 + 2×50 = 600 = Gross');
   assert.deepEqual(grossOf(100, 60).map(g => [g.soTK, g.tool, g.gross]), [['309000000001', 620, 600]], 'lệch → báo');
   assert.deepEqual(grossOf(100, null), [], 'a matched row without KG: nothing to compare');
@@ -154,12 +138,14 @@ async function main() {
   const remarkOut = vm.runInContext(`fillTemplate(template, catalogRows([
     {id:'a',group:0,po:'1',name:'A',code:'BS541-CH-A',qty:4,pkgs:4,fac:'NHF'},
     {id:'b',group:0,po:'1',name:'B',code:'LC5481-A2',qty:2,pkgs:2,fac:'NHF'},
-    {id:'c',group:0,po:'2',name:'C',code:'54P304XA-03-003',qty:100,pkgs:10,fac:''}], new Map(), decl), readHeader(template))`, context);
+    {id:'c',group:0,po:'2',name:'C',code:'54P304XA-03-003',qty:100,pkgs:10,fac:''}], decl), readHeader(template))`, context);
   const remarkDo = remarkOut.getWorksheet('DO');
   assert.equal(remarkDo.getCell('O17').value, 'FROM NHF\nTK 309154371210 - B11\nDATE: 09/11/2026\nHQTTHUAN / 02PJW02');
   assert.ok(remarkDo.model.merges.includes('O17:O18'), 'one Remark block over both rows of the declaration');
   assert.equal(remarkDo.getCell('O19').value, 'TK 309154371210 - B11\nDATE: 09/11/2026\nHQTTHUAN / 02PJW02');
   assert.ok(remarkDo.getRow(19).height >= 3 * 34 + 12, 'a single-row Remark is tall enough for its 3 lines');
+  assert.equal(remarkDo.getCell('Q15').value, 'STT mã hàng\ntrên tờ khai');
+  assert.ok(Number.isInteger(remarkDo.getCell('Q17').value), 'DO column Q holds the declaration line number');
   console.log('PASS: declarations (VN numbers, units, code boundaries, quantity tie-break, fallback, DO/PKL column C); shifted DO columns;');
   console.log('PASS: real template export; three sheet orders; content preservation; reload; non-default outline settings; download wiring.');
 }
