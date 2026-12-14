@@ -65,6 +65,12 @@ async function main() {
   const customZip = await JSZip.loadAsync(await vm.runInContext('writeExcelCompatibleBuffer(custom)', context));
   assert.match(await customZip.file('xl/worksheets/sheet1.xml').async('string'), /<outlinePr summaryBelow="0" summaryRight="0"\/><pageSetUpPr/);
   assert.match(html, /buffer=await writeExcelCompatibleBuffer\(wb\)/, 'Download handler must use the corrected writer');
+  // Pasted booking info → Booking / ETD / ETA; full ETD/ETA lines replace the template's own labels.
+  const info = JSON.parse(vm.runInContext(`JSON.stringify(parseInfo('BKG  2344380800 / 01x40HC \\n\\nETD HCM : DEC 18\\nETA LGB : JAN 08\\nETA SALT LAKE CITY UT : JAN 20-22 ( incl 5days waiting at LGB)\\nETA Pine Dale WY SO5166 Hampton : JAN 24-26\\nSI VGM Cut off: 17:00pm 14 Dec'))`, context));
+  assert.deepEqual(info, { booking: '2344380800', etd: 'ETD HCM : DEC 18', etaLgb: 'ETA LGB : JAN 08', etaMem: 'ETA SALT LAKE CITY UT : JAN 20-22', etaLawMs: 'ETA Pine Dale WY SO5166 Hampton : JAN 24-26' });
+  context.info = info;
+  const infoOut = vm.runInContext(`fillTemplate(template, [{id:1,group:0,po:'1',name:'A',code:'X',qty:1,pkgs:1}], {...readHeader(template), ...info})`, context);
+  assert.deepEqual(['A11', 'D10', 'D12'].map(a => infoOut.getWorksheet('DO').getCell(a).value), ['BOOKING NO.:  2344380800', 'ETD HCM : DEC 18', 'ETA SALT LAKE CITY UT : JAN 20-22']);
   // Customs declaration (VNACCS layout): labels with values to their right, goods lines marked <01>, <02>; VN numbers.
   const line = (r, rows) => rows.map(([c, v]) => [r, c, v]);
   const declaration = (soTK, items, gross = '') => {
