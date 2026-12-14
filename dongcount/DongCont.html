@@ -467,7 +467,7 @@ function mergeRuns(ws,col,start,values){
 // Extra DO column Q: goods-line number on the customs declaration, header cloned from HSCODE (P).
 function addSttHeader(ws){
  for(const r of [15,16]){const c=ws.getCell(`Q${r}`);c.style=clone(ws.getCell(`P${r}`).style);c.value=r===15?'STT mã hàng\ntrên tờ khai':null;}
- ws.mergeCells('Q15:Q16');ws.getColumn('Q').width=ws.getColumn('P').width*0.6;
+ ws.mergeCells('Q15:Q16');ws.getColumn('Q').width=ws.getColumn('P').width*0.8;
 }
 function fillPackingSheet(ws,rows,region,hsCol=false){
  const groups=orderedGroups(rows),count=rows.length+groups.length+1;
@@ -486,7 +486,7 @@ function fillPackingSheet(ws,rows,region,hsCol=false){
    ws.getCell(`G${r}`).value=item.pkgs;ws.getCell(`H${r}`).value=item.L;ws.getCell(`I${r}`).value=item.W;ws.getCell(`J${r}`).value=item.H;
    if(item.kg)ws.getCell(`L${r}`).value=item.kg;
    // A box row has no unit of its own: it continues its item's, so the UNIT run spans the item's boxes.
-   units.push(item.auxiliary?parents.get(item.parentId).unit:item.unit);hsList.push(item.hs);remarks.push(item.remark);if(hsCol&&item.stt&&!item.auxiliary)ws.getCell(`Q${r}`).value=item.stt;
+   units.push(item.auxiliary?parents.get(item.parentId).unit:item.unit);hsList.push(item.hs);remarks.push(item.remark);if(hsCol){const q=ws.getCell(`Q${r}`);q.style=clone(ws.getCell(`P${r}`).style);if(item.stt&&!item.auxiliary)q.value=item.stt;}
    const cbm=(item.L??0)*(item.W??0)*(item.H??0)/1e9;
    setFormula(ws.getCell(`K${r}`),`(H${r}*I${r}*J${r})/10^9`,cbm);
    setFormula(ws.getCell(`M${r}`),`L${r}*G${r}`,(item.kg??0)*(item.pkgs??0));setFormula(ws.getCell(`N${r}`),`K${r}*G${r}`,cbm*(item.pkgs??0));
