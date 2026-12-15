@@ -306,7 +306,7 @@ function parseCbm(wb,opts={}){
  // Table end: the first row labelled exactly TOTAL / FINAL TOTAL / GRAND TOTAL / TỔNG CỘNG ("TOTAL PO 66144" or a
  // "total 2 boxes" note is not an end). A sums row has no name/code/size and a formula or a TOTAL-ish label.
  const noItem=r=>['name','code','L'].every(k=>blank(read(`${columns[k]}${r}`)));
- const isEnd=r=>rowCells(r).some(cell=>/^(?:(?:FINAL|GRAND)\s+)?TOTAL\s*:?$|^TỔNG(?:\s+CỘNG)?\s*:?$/i.test(norm(labelText(cell))));
+ const isEnd=r=>rowCells(r).some(cell=>/^(?:(?:FINAL|GRAND)\s+)?TOTAL\s*(?:\([^)]*\)\s*)?:?$|^TỔNG(?:\s+CỘNG)?\s*:?$/i.test(norm(labelText(cell))));
  const isSums=r=>noItem(r)&&rowCells(r).some(cell=>cell.type===ExcelJS.ValueType.Formula||/^(?:SUB\s*)?TOTAL\b|^TỔNG/i.test(norm(labelText(cell))));
  let totalRow=null;
  for(let r=labelRow+1;r<=ws.rowCount&&totalRow===null;r++)if(isEnd(r))totalRow=r;

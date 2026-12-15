@@ -95,6 +95,20 @@ const book = rows => { const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('
   ]);
   assert.equal(p.totalRow, 8);
 }
+// "TOTAL ( Set ) :" ends the table; footer below (a stray "A" in Sets, "9x40HC" under CODE) is never read.
+{
+  const [wb] = book([
+    ['PO# 65565'],
+    ['DESCRIPTION', 'CODE', 'L', 'W', 'H', 'SETS', 'CARTON'],
+    ['Chair', 'C1', 500, 500, 900, 4, 2],
+    ['TOTAL  ( Set ) :', null, null, null, null, 4, 2],
+    [null, null, null, null, null, 'A'],
+    [null, '9x40HC'],
+  ]);
+  const p = parse(wb);
+  assert.deepEqual(p.rows.map(r => [r.code, r.qty, r.pkgs]), [['C1', 4, 2]]);
+  assert.equal(p.totalRow, 4);
+}
 // Headers split over two rows; no TOTAL label, sums only in the CBM column via SUBTOTAL.
 {
   const [wb] = book([
