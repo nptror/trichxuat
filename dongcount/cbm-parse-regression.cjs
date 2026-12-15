@@ -109,23 +109,6 @@ const book = rows => { const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('
     ['65144', 'LC5491-A', 'Chair', 2, 2, 1030, 1030, 1300],
     ['65529', 'QZ1', 'Crate', 1, 1, 1543, 730, 835],
   ]);
-  // basic mode (DongContPO.html) reads the same layout...
-  context.wb = wb;
-  const b = JSON.parse(vm.runInContext('JSON.stringify(parseCbm(wb,{basic:true}))', context));
-  assert.deepEqual(b.rows.map(r => [r.po, r.code, r.qty, r.pkgs, r.H]), [['65144', 'LC5491-A', 2, 2, 1300], ['65529', 'QZ1', 1, 1, 835]]);
-}
-// ...and the main page's other names for those six fields, but never KG / FAC; unknown columns ("test") are skipped.
-{
-  const [wb, ws] = book([
-    ['FAC', 'PO NO:', 'Qty\nPCS', 'test', 'CODE', 'Description', 'No of carton', 'CTN SIZE(mm)\n(WxDxH)', null, null, 'KG'],
-    ['NHF', '65144', 2, 11, 'C1', 'Chair', 2, 500, 500, 900, 30],
-    ['TOTAL', null, 2, null, null, null, 2],
-  ]);
-  ws.mergeCells('H1:J1');
-  context.wb = wb;
-  const b = JSON.parse(vm.runInContext('JSON.stringify(parseCbm(wb,{basic:true}))', context));
-  assert.deepEqual(b.rows.map(r => [r.po, r.code, r.qty, r.pkgs, r.L, r.H, r.kgCbm, r.fac]), [['65144', 'C1', 2, 2, 500, 900, null, '']]);
-  assert.equal(parse(wb).rows[0].kgCbm, 30, 'the main page still reads KG');
 }
 // Any quantity column keeps only rows with a number above 0: blank, "-" and 0 rows are dropped.
 {
@@ -267,3 +250,21 @@ assert.deepEqual(p.rows.map(r => [r.po, r.code, r.qty, r.pkgs, r.L, r.W, r.H]), 
 assert.throws(() => vm.runInContext(`parseCbm(wb,{map:{row:2,name:'A',code:'A',carton:'C',sets:'D',L:'E',W:'F',H:'G'}})`, context), /Mỗi cột chỉ được chọn/);
 }
 console.log('PASS: cont layout (label row, PO headings, BOX 2/2); flat layout (header-only, PO column, merged CTN SIZE); unmerged size rejected; PCS header + unlabeled SUM row; subtotals/notes, 6-digit PO, text numbers, alternate headers, W/D/H, GRAND TOTAL; two-row headers + SUBTOTAL end; unnamed quantity row rejected.');
+// The boss's two reference CBMs in ../format (multi-cont, and flat with FAC / PO NO / PART): rows and totals must match their TOTAL rows.
+// shortcut: format/ is not in git (customer data), so on a machine without it this part is skipped and says so.
+const formatDir = path.join(__dirname, '..', 'format');
+const reference = [
+  ['PO 65565 SV + 65881, 65882, 65883 NHAT HUY + 65556 NHF Queens Creek AZ HWS.xlsx', { rows: 52, qty: 1067, pkgs: 1253, fileTotals: { qty: 1067, pkgs: 1253 } }],
+  ['list hàng nhập kho thang 12- cont 1 đi SAL- đóng hàng ngày 03 rev.xlsx', { rows: 26, qty: 136, pkgs: 113, fileTotals: { qty: 136, pkgs: 113 } }],
+];
+(async () => {
+  for (const [name, want] of reference) {
+    const file = path.join(formatDir, name);
+    if (!fs.existsSync(file)) { console.log(`SKIP (không có file): format/${name}`); continue; }
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.readFile(file);
+    const p = parse(wb);
+    assert.deepEqual({ rows: p.rows.length, ...p.totals, fileTotals: p.fileTotals }, want, name);
+  }
+  console.log('PASS: boss reference formats in format/ (rows and totals match their TOTAL rows).');
+})().catch(error => { console.error(error); process.exitCode = 1; });

@@ -212,8 +212,6 @@ function parseCbm(wb,opts={}){
  // Apostrophes are dropped, so "Q'ty Set" reads as QTY SET. A two-row header ("Q'ty" over "Cart") ends on the lower cell's role.
  // Alias order is priority: with both CODE and PART, CODE wins. D (depth) is for W/D/H columns.
  const aliases={name:['DESCRIPTION','ARTICLE NAME','ITEM DESCRIPTION','DESCRIPTION OF GOODS','ITEM NAME','PRODUCT NAME'],code:['CODE','ITEM CODE','PART','PART NO','MODEL','MODEL NO','SKU','ART NO','ARTICLE NO'],L:['L','LENGTH'],W:['W','WIDTH'],D:['D','DEPTH'],H:['H','HEIGHT'],sets:['SETS','SET','QTY','QUANTITY','QTY PCS','PCS','QTY SET','QTY SETS'],carton:['CARTON','CARTONS','CART','QTY CART','QTY CARTON','QTY CARTONS','PKGS','PACKAGES','NO OF CARTON','NO OF CARTONS','CTN','CTNS','NO OF CTN','NO OF CTNS','QTY CTN','QTY CTNS','NO OF PKGS','NO OF PKG','NO OF PACKAGES'],po:['PO NO','PO'],fac:['FAC','FACTORY','NHÀ MÁY'],kg:['KG','KGS','KG/CTN','GW/CTN','G W/CTN','G W/CTN KGS','GW/CTN KGS','GROSS WEIGHT','WEIGHT']};
- // opts.basic (DongContPO.html): found like the main page, but only PO / CODE / Description / QTY / PKGS / dimensions are read; KG and FAC are ignored.
- if(opts.basic){delete aliases.kg;delete aliases.fac;}
  const rank=h=>aliases[h.role]?.indexOf(h.key)??-1;
  const labelText=cell=>{const value=cell?.value;return typeof value==='string'?value:value?.richText?value.richText.map(p=>p.text).join(''):'';};
  const roleOf=cell=>{const key=headerKey(labelText(cell));return Object.keys(aliases).find(role=>aliases[role].includes(key))||(/^(?:(?:CTN|CARTON|PACKING|BOX) (?:SIZE|DIMENSIONS?)|DIMENSIONS?|KÍCH THƯỚC)\b/.test(key)?'size':undefined);};
@@ -589,9 +587,6 @@ function fillTemplate(wb,rows,header){
 const $=id=>document.getElementById(id);
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const numberFormat=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:6});
-// ?cot=po: same page and export, CBM read only from PO# / CODE / Description / QTY / NO OF PKGS / DIMENSION OF CARTONS.
-const BASIC=new URLSearchParams(location.search).get('cot')==='po';
-if(BASIC){document.title=document.title.replace('·','(chỉ cột PO#) ·');document.querySelector('h1').textContent+=' (chỉ cột PO#)';}
 const state={parsed:null,cbmName:'',template:null,templateName:'',customTemplate:false,defaults:null,loading:{cbm:false,template:false},token:{cbm:0,template:0},exporting:false};
 const STORAGE_KEY='dongcont.header.v1';
 // Declarations belong to one shipment, so they live only until the page is reloaded or cleared (keyed by Số TK: reloading a file replaces it).
@@ -674,7 +669,7 @@ async function loadFile(kind,file){
   const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());if(token!==state.token[kind])return;
   state.cbmWb=wb;state.cbmName=file.name;$('cbmInfo').textContent=file.name;
   // Pick the cont whose booking matches the form; otherwise TOTAL.
-  const probe=parseCbm(wb,{basic:BASIC}),booking=norm(formHeader().booking),match=probe.conts.findIndex((c,i)=>i>0&&booking&&norm(c.booking)===booking);
+  const probe=parseCbm(wb),booking=norm(formHeader().booking),match=probe.conts.findIndex((c,i)=>i>0&&booking&&norm(c.booking)===booking);
   reparseCbm(probe.sheetName,match>0?match:0);
  }catch(error){if(token===state.token[kind]){showMessage(`${kind}Error`,error.message);$(`${kind}Info`).textContent=`Không đọc được ${file.name}`;if(kind==='template')$('headerOrigin').textContent='Cần template hợp lệ.';if(state.cbmWb){renderMap({row:1});$('mapPanel').hidden=false;$('mapPanel').open=true;}}}
  finally{if(token===state.token[kind]){state.loading[kind]=false;updateReady();}}
@@ -693,7 +688,7 @@ function renderMap(map){
 function reparseCbm(sheet,cont,map){
  showMessage('cbmError','');state.parsed=null;
  try{
-  state.parsed=parseCbm(state.cbmWb,{sheet,cont,map,basic:BASIC});
+  state.parsed=parseCbm(state.cbmWb,{sheet,cont,map});
   renderMap(state.parsed.map);$('mapPanel').hidden=false;
   const {conts,contIndex}=state.parsed,selected=conts[contIndex];
   $('cbmInfo').textContent=`${state.cbmName} · ${selected.name}`;
