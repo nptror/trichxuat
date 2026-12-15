@@ -95,6 +95,54 @@ const book = rows => { const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('
   ]);
   assert.equal(p.totalRow, 8);
 }
+// PO# / CODE / Description / QTY / "NO OF PKGS" / "DIMENSION OF CARTONS" merged over L, W, H.
+{
+  const [wb, ws] = book([
+    ['PO#', 'CODE', 'Description', 'QTY', 'NO OF\nPKGS', 'DIMENSION OF CARTONS'],
+    ['65144', 'LC5491-A', 'Chair', 2, 2, 1030, 1030, 1300],
+    ['65529', 'QZ1', 'Crate', 1, 1, 1543, 730, 835],
+    ['TOTAL', null, null, 3, 3],
+  ]);
+  ws.mergeCells('F1:H1');
+  const p = parse(wb);
+  assert.deepEqual(p.rows.map(r => [r.po, r.code, r.name, r.qty, r.pkgs, r.L, r.W, r.H]), [
+    ['65144', 'LC5491-A', 'Chair', 2, 2, 1030, 1030, 1300],
+    ['65529', 'QZ1', 'Crate', 1, 1, 1543, 730, 835],
+  ]);
+  // basic mode (DongContPO.html) reads the same layout...
+  context.wb = wb;
+  const b = JSON.parse(vm.runInContext('JSON.stringify(parseCbm(wb,{basic:true}))', context));
+  assert.deepEqual(b.rows.map(r => [r.po, r.code, r.qty, r.pkgs, r.H]), [['65144', 'LC5491-A', 2, 2, 1300], ['65529', 'QZ1', 1, 1, 835]]);
+}
+// ...and the main page's other names for those six fields, but never KG / FAC; unknown columns ("test") are skipped.
+{
+  const [wb, ws] = book([
+    ['FAC', 'PO NO:', 'Qty\nPCS', 'test', 'CODE', 'Description', 'No of carton', 'CTN SIZE(mm)\n(WxDxH)', null, null, 'KG'],
+    ['NHF', '65144', 2, 11, 'C1', 'Chair', 2, 500, 500, 900, 30],
+    ['TOTAL', null, 2, null, null, null, 2],
+  ]);
+  ws.mergeCells('H1:J1');
+  context.wb = wb;
+  const b = JSON.parse(vm.runInContext('JSON.stringify(parseCbm(wb,{basic:true}))', context));
+  assert.deepEqual(b.rows.map(r => [r.po, r.code, r.qty, r.pkgs, r.L, r.H, r.kgCbm, r.fac]), [['65144', 'C1', 2, 2, 500, 900, null, '']]);
+  assert.equal(parse(wb).rows[0].kgCbm, 30, 'the main page still reads KG');
+}
+// Any quantity column keeps only rows with a number above 0: blank, "-" and 0 rows are dropped.
+{
+  const [wb] = book([
+    ['PO# 65001'],
+    ['DESCRIPTION', 'CODE', 'L', 'W', 'H', 'SETS', 'CARTON', 'SETS 2', 'CARTON 2'],
+    ['Chair', 'C1', 5, 5, 9, 4, 2, 4, 2],
+    ['Table', 'T1', 8, 8, 7, null, null, 1, 1],
+    ['Stool', 'S1', 3, 3, 4, 0, 0, null, null],
+    ['Bench', 'B1', 3, 3, 4, '-', '-', null, null],
+    ['Desk', 'D1', 3, 3, 4, 2, '-', null, null],
+  ]);
+  assert.deepEqual(parse(wb).rows.map(r => [r.code, r.qty, r.pkgs]), [['C1', 4, 2], ['D1', 2, null]]);
+  context.wb = wb;
+  const p = JSON.parse(vm.runInContext(`JSON.stringify(parseCbm(wb,{map:{row:2,name:'A',code:'B',L:'C',W:'D',H:'E',sets:'H',carton:'I'}}))`, context));
+  assert.deepEqual(p.rows.map(r => [r.code, r.qty]), [['C1', 4], ['T1', 1]]);
+}
 // "TOTAL ( Set ) :" ends the table; footer below (a stray "A" in Sets, "9x40HC" under CODE) is never read.
 {
   const [wb] = book([
