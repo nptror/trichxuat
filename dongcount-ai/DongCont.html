@@ -43,6 +43,15 @@ td.miss{background:#fff1d6}
  }
  .brand-ai::before,.brand-ai::after{animation:aiSparkle 2.4s ease-in-out infinite}
  .brand-ai::after{animation-delay:-1.2s}
+ @supports (offset-path:inset(0 round 7px)){
+  .ai-orbit{
+   position:absolute;top:0;left:0;width:5px;height:5px;border-radius:50%;pointer-events:none;
+   background:#fff;box-shadow:0 0 2px 1px #67e8ff,0 0 7px 2px #328bff;
+   offset-path:inset(0 round 7px);offset-anchor:center;
+   animation:aiOrbit 3.6s linear infinite;
+  }
+  @keyframes aiOrbit{to{offset-distance:100%}}
+ }
  @keyframes aiFlow{
   from{background-position-x:var(--ai-shine,100%),0%}
   to{background-position-x:var(--ai-shine,100%),100%}
@@ -77,7 +86,7 @@ td.miss{background:#fff1d6}
 </style>
 </head>
 <body>
-<header><div class="brand"><img class="brand-logo" src="https://i.ibb.co/HfCP0gZR/Chat-GPT-Image-Nov-3-2026-05-58-47-AM.png" alt="Logo Xuất form DO-INV" width="64" height="64" referrerpolicy="no-referrer"><div><h1>Xuất form DO-INV <span class="brand-ai">AI</span></h1></div></div><span class="privacy">Excel xử lý trên máy · AI chỉ nhận gợi ý về cột</span></header>
+<header><div class="brand"><img class="brand-logo" src="https://i.ibb.co/HfCP0gZR/Chat-GPT-Image-Nov-3-2026-05-58-47-AM.png" alt="Logo Xuất form DO-INV" width="64" height="64" referrerpolicy="no-referrer"><div><h1>Xuất form DO-INV <span class="brand-ai">AI<span class="ai-orbit" aria-hidden="true"></span></span></h1></div></div><span class="privacy">Excel xử lý trên máy · AI chỉ nhận gợi ý về cột</span></header>
 <main>
 <section class="import" aria-label="Nạp file">
  <div class="slot">
