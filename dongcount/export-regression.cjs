@@ -105,6 +105,18 @@ async function main() {
   assert.deepEqual(inferred.map(r=>r.code), ['54P304XA-03-003','','','BS541-CH-A','']);
   assert.equal(inferred[0].price,12);
   assert.equal(inferred[1].catalogCode,inferred[0].code);
+  const splitItem = [
+    {id:'main',code:'BS541-CH-A',qty:3},
+    {id:'box',parentId:'main',auxiliary:true,qty:1}
+  ];
+  assert.ok(context.catalogRows(splitItem,decl).every(row=>!row.qtyMismatch));
+  const shortShipment = context.catalogRows([splitItem[0]],decl);
+  const mismatchOut = context.fillTemplate(template,shortShipment,context.readHeader(template));
+  for (const [sheet,address] of [['DO','E17'],['INV','D24']]) {
+    const qtyCell = mismatchOut.getWorksheet(sheet).getCell(address);
+    assert.equal(qtyCell.fill.fgColor.argb,'FFFF8080');
+    assert.match(qtyCell.note,/Số lượng \(1\): 4 · Tổng QTY: 3/);
+  }
   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(decl.get("309154371210").items[2])', context)),
     { soTK: '309154371210', stt: 3, desc: 'NH8069_Đá thạch anh nhân tạo#&VN', hs: 68109900, qty: 108.19, unit: 'M2', price: 307.65 }, 'VN numbers, MTK → M2');
   const rowsWithDecl = JSON.parse(vm.runInContext(`JSON.stringify(catalogRows([
@@ -127,17 +139,24 @@ async function main() {
   assert.deepEqual([inv.getCell('D24').value, inv.getCell('G24').value.result, inv.getCell('D25').value.result], [122, 2263.1, 122]);
   assert.deepEqual([doWs.getCell('E17').value, doWs.getCell('E18').value, doWs.getCell('E19').value.result], [120, 2, 122]);
   assert.ok(doWs.getCell('B18').isMerged && doWs.getCell('D18').isMerged && !doWs.getCell('E18').isMerged, 'name/code shared, QTY own');
-  // UNIT and HSCODE merge over consecutive equal values within a group; a different value starts a new cell.
+  // Repeat UNIT and HSCODE on each row, including extra boxes.
   const runOut = vm.runInContext(`fillTemplate(template, [
     {id:'a',group:0,po:'1',name:'A',code:'A',qty:1,pkgs:1,unit:'PCS',hs:94016100},
     {id:'a2',group:0,po:'1',name:'BOX 2/2',code:'',auxiliary:true,parentId:'a',qty:null,pkgs:1,hs:94016100},
     {id:'b',group:0,po:'1',name:'B',code:'B',qty:1,pkgs:1,unit:'PCS',hs:94016100},
     {id:'c',group:0,po:'2',name:'C',code:'C',qty:1,pkgs:1,unit:'PCS',hs:83024290}], readHeader(template))`, context);
-  const runDo = runOut.getWorksheet('DO'), merges = runDo.model.merges;
-  assert.ok(merges.includes('F17:F20'), 'UNIT PCS over all four rows, box row included');
-  assert.ok(merges.includes('P17:P19') && !merges.some(m => /^P20:/.test(m)), 'HSCODE splits where the code changes');
-  assert.deepEqual([runDo.getCell('F17').value, runDo.getCell('P17').value, runDo.getCell('P20').value], ['PCS', 94016100, 83024290]);
-  assert.ok(runOut.getWorksheet('INV').model.merges.includes('E24:E26') && runOut.getWorksheet('INV').getCell('E24').value === 'PCS', 'INV UNIT merged over its three items');
+  const runDo = runOut.getWorksheet('DO');
+  for (const r of [17,18,19,20]) {
+    assert.equal(runDo.getCell('F'+r).isMerged,false);
+    assert.equal(runDo.getCell('P'+r).isMerged,false);
+    assert.equal(runDo.getCell('F'+r).value,'PCS');
+    assert.equal(runDo.getCell('P'+r).value,r===20?83024290:94016100);
+  }
+  for (const r of [24,25,26]) {
+    const cell=runOut.getWorksheet('INV').getCell('E'+r);
+    assert.equal(cell.isMerged,false);
+    assert.equal(cell.value,'PCS');
+  }
   // Gross check: KG × cartons of the matched goods vs the declaration's Gross; skipped when part of the declaration is not in this cont.
   assert.equal(vm.runInContext('decl.get("309154371210").gross', context), 2403.5, 'Gross read with VN number format');
   context.d3 = declaration('309000000001', [['94016100', 'Ghế A, Hàng mới 100% AAA-1#&VN', '4', 'PCE', '10'], ['94016100', 'Ghế B, Hàng mới 100% BBB-2#&VN', '2', 'PCE', '10']], '600');
@@ -157,8 +176,8 @@ async function main() {
   const remarkDo = remarkOut.getWorksheet('DO');
   assert.equal(remarkDo.getCell('O17').value, 'FROM NHF\nTK 309154371210 - B11\nDATE: 09/11/2026\nHQTTHUAN / 02PJW02');
   assert.ok(remarkDo.model.merges.includes('O17:O18'), 'one Remark block over both rows of the declaration');
-  assert.equal(remarkDo.getCell('O19').value, 'TK 309154371210 - B11\nDATE: 09/11/2026\nHQTTHUAN / 02PJW02');
-  assert.ok(remarkDo.getRow(19).height >= 3 * 34 + 12, 'a single-row Remark is tall enough for its 3 lines');
+  assert.equal(remarkDo.getCell('O19').value, 'FROM\nTK 309154371210 - B11\nDATE: 09/11/2026\nHQTTHUAN / 02PJW02');
+  assert.ok(remarkDo.getRow(19).height >= 4 * 34 + 12, 'a single-row Remark is tall enough for its 4 lines');
   assert.equal(remarkDo.getCell('Q15').value, 'STT mã hàng\ntrên tờ khai');
   assert.ok(Number.isInteger(remarkDo.getCell('Q17').value), 'DO column Q holds the declaration line number');
   console.log('PASS: declarations (VN numbers, units, code boundaries, quantity tie-break, fallback, DO column C); shifted DO columns;');
