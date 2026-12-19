@@ -1,0 +1,20 @@
+{
+  "name": "cbm-formats",
+  "main": "worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "../dongcount-ai",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/",
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cbm-formats",
+      "database_id": "04289c11-971c-4453-a3f6-2f6cd28e411f"
+    }
+  ]
+}
