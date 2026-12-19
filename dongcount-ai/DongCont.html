@@ -23,21 +23,40 @@ td.miss{background:#fff1d6}
 .format-help{margin:8px 0}
 #formatBar [hidden],.format-actions [hidden]{display:none}
 .brand h1{display:flex;align-items:center;gap:9px}
+@property --ai-shine{syntax:"<percentage>";inherits:false;initial-value:100%}
 .brand-ai{
- background:linear-gradient(120deg,#4338be,#722bc5);color:#fff;border-radius:7px;
+ position:relative;margin-right:12px;color:#fff;border-radius:7px;
+ background:linear-gradient(115deg,transparent 40%,#ffffff40 50%,transparent 60%) var(--ai-shine,100%) 0/300% 100%,
+            linear-gradient(115deg,#7826c8,#5234ce,#165dd2) center/220% 100%;
  padding:4px 9px;font-size:.86em;line-height:1.15;font-weight:800;letter-spacing:.04em;
  box-shadow:0 2px 6px #5636c933;
 }
+.brand-ai::before,.brand-ai::after{
+ content:"";position:absolute;pointer-events:none;
+ clip-path:polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%);
+}
+.brand-ai::before{width:14px;height:14px;top:-10px;right:-8px;background:#783ad9}
+.brand-ai::after{width:9px;height:9px;top:3px;right:-12px;background:#296fe5}
 @media (prefers-reduced-motion:no-preference){
  .brand-ai{
-  background-image:linear-gradient(115deg,transparent 40%,#ffffff40 50%,transparent 60%),linear-gradient(120deg,#4338be,#722bc5);
-  background-size:300% 100%,100% 100%;
-  animation:aiShine 4s ease-in-out infinite;
+  animation:aiFlow 6s ease-in-out infinite alternate,aiGlow 3s ease-in-out infinite,aiShine 4s ease-in-out infinite;
+ }
+ .brand-ai::before,.brand-ai::after{animation:aiSparkle 2.4s ease-in-out infinite}
+ .brand-ai::after{animation-delay:-1.2s}
+ @keyframes aiFlow{
+  from{background-position-x:var(--ai-shine,100%),0%}
+  to{background-position-x:var(--ai-shine,100%),100%}
  }
  @keyframes aiShine{
-  0%{background-position:100% 0,0 0}
-  16%{box-shadow:0 2px 14px #7036de70,0 0 0 3px #7036de19}
-  32%,100%{background-position:0 0,0 0;box-shadow:0 2px 6px #5636c933}
+  0%{--ai-shine:100%}
+  32%,100%{--ai-shine:0%}
+ }
+ @keyframes aiGlow{
+  50%{box-shadow:0 2px 14px #6043dd66,0 0 0 3px #7036de16}
+ }
+ @keyframes aiSparkle{
+  0%,100%{opacity:.4;transform:scale(.65) rotate(-12deg)}
+  50%{opacity:1;transform:scale(1) rotate(12deg)}
  }
 }
 .slot-head .danger.mini,.import-foot .danger{
