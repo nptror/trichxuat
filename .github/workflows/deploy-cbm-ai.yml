@@ -8,6 +8,11 @@ on:
       - "cbm-worker/**"
       - ".github/workflows/deploy-cbm-ai.yml"
   workflow_dispatch:
+    inputs:
+      apply_schema:
+        description: Apply schema.sql to D1 before deploying
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,6 +34,22 @@ jobs:
       WRANGLER_SEND_METRICS: "false"
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect D1 schema changes
+        id: schema
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$BEFORE" == 0000000000000000000000000000000000000000 ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            changes=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- schema.sql)
+            if [[ -n "$changes" ]]; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -47,6 +68,7 @@ jobs:
       - name: Validate deployment bundle
         run: npx wrangler deploy --config wrangler.jsonc --dry-run
       - name: Apply D1 schema
+        if: steps.schema.outputs.changed == 'true' || inputs.apply_schema == true
         run: npx wrangler d1 execute cbm-formats --config wrangler.jsonc --remote --file schema.sql --yes
       - name: Deploy Worker and website
         run: npx wrangler deploy --config wrangler.jsonc
