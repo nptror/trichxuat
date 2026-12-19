@@ -457,10 +457,10 @@ function parseCbm(wb,opts={}){
  const poHeading=r=>rowCells(r).map(cell=>norm(labelText(cell))).find(text=>/^(?:SO|PO)\s*#/i.test(text));
  for(let r=1;r<=labelRow;r++){const text=poHeading(r);if(text)currentPo=text.match(/\d+/)?.[0]??null;}
  if(!currentPo)currentPo=titleGroups[0]?.[0]||(/^\d{5,6}$/.test(ws.name)?ws.name:null);
- // Table end: the first row labelled exactly TOTAL / FINAL TOTAL / GRAND TOTAL / TỔNG CỘNG ("TOTAL PO 66144" or a
+ // Table end: the first row labelled exactly TOTAL / FINAL TOTAL / GRAND TOTAL / TỔNG CỘNG / TỔNG XUẤT KHO ("TOTAL PO 66144" or a
  // "total 2 boxes" note is not an end). A sums row has no name/code/size and a formula or a TOTAL-ish label.
  const noItem=r=>['name','code','L'].every(k=>blank(read(`${columns[k]}${r}`)));
- const isEnd=r=>rowCells(r).some(cell=>/^(?:(?:FINAL|GRAND)\s+)?TOTAL\s*(?:\([^)]*\)\s*)?:?$|^TỔNG(?:\s+CỘNG)?\s*:?$/i.test(norm(labelText(cell))));
+ const isEnd=r=>rowCells(r).some(cell=>/^(?:(?:FINAL|GRAND)\s+)?TOTAL\s*(?:\([^)]*\)\s*)?:?$|^TỔNG(?:\s+(?:CỘNG|XUẤT\s+KHO))?\s*:?$/i.test(norm(labelText(cell))));
  const isSums=r=>noItem(r)&&rowCells(r).some(cell=>cell.type===ExcelJS.ValueType.Formula||/^(?:SUB\s*)?TOTAL\b|^TỔNG/i.test(norm(labelText(cell))));
  let totalRow=null;
  for(let r=labelRow+1;r<=ws.rowCount&&totalRow===null;r++)if(isEnd(r))totalRow=r;
