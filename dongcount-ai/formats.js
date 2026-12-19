@@ -281,7 +281,7 @@ function connected(){
 }
 function showConnection(){
   $('teamLabel').hidden=connected();
-  $('connectTeam').textContent=connected()?'Ngắt kết nối':'Kết nối';
+  $('connectTeam').hidden=connected();
   $('shareFormat').hidden=!connected();
   $('shareFormat').textContent='Lưu lên D1';
   $('askGroq').hidden=!team.ai;
@@ -298,30 +298,20 @@ async function restoreDevice(){
     team.device=true;
     team.ai=status.ai;
   }catch{team.device=false;}
-  $('connectTeam').hidden=false;
   showConnection();
 }
 const deviceReady=restoreDevice();
 $('connectTeam').onclick=async()=>{
   const button=$('connectTeam');
   const token=$('teamToken').value.trim();
-  if(!connected()&&!token){$('teamToken').focus();return;}
+  if(connected())return;
+  if(!token){$('teamToken').focus();return;}
   button.disabled=true;
   try {
-    if(connected()){
-      if(team.device){
-        if(!confirm('Ngắt kết nối sẽ yêu cầu kích hoạt lại trình duyệt. Tiếp tục?'))return;
-        await formatApi('logout','POST',{});
-      }
-      team.device=false;
-      team.token='';
-      team.ai=false;
-    } else {
-      const status=await formatApi('status','GET',undefined,token);
-      team.token=token;
-      team.ai=status.ai;
-      $('teamToken').value='';
-    }
+    const status=await formatApi('status','GET',undefined,token);
+    team.token=token;
+    team.ai=status.ai;
+    $('teamToken').value='';
     showConnection();
     await retryFormat(false);
   } catch(error){$('teamStatus').textContent=error.message;}
