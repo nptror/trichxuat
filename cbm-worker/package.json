@@ -1,0 +1,14 @@
+{
+  "name": "cbm-formats",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test",
+    "init:local": "wrangler d1 execute cbm-formats --local --file schema.sql",
+    "deploy": "powershell.exe -NoProfile -File ./deploy.ps1"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}
