@@ -2,29 +2,22 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Điền size và mét PVC</title>
 <style>
-body{font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:#f6f5f3;color:#222;max-width:900px;margin:0 auto;padding:24px 16px}
-h1{font-size:22px;margin:0 0 4px}
-#drop{display:block;border:2px dashed #d89b6c;background:#fff;border-radius:10px;padding:32px;text-align:center;cursor:pointer;margin:16px 0}
-#drop.over{background:#fbe5d3}
-button,.btn{background:#b45f22;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block}
-.card{background:#fff;border-radius:10px;padding:16px;margin:12px 0;overflow-x:auto}
-table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #ddd;padding:4px 8px;text-align:right}th{background:#f9cba8}
-.warn{color:#a40000}
-textarea{width:220px;height:130px;font:14px monospace}
+:root{font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:#21332e;background:#f2f6f3;accent-color:#176b53}
+*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #d6e2da}.wrap{width:min(100%,1050px);margin:auto;padding-inline:clamp(16px,4vw,38px)}header .wrap{padding-block:24px}h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.03em;line-height:1.2;margin:0 0 7px}h2{font-size:19px;margin:0}p{margin:0;color:#536960}main{padding-block:32px}.intro{max-width:65ch}.workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:18px;align-items:start}.panel,.card{background:#fff;border:1px solid #d6e2da;border-radius:12px;padding:22px;min-width:0}.panel h2{margin-bottom:12px}#drop{display:grid;gap:6px;justify-items:start;border:1px dashed #86a394;background:#edf5ef;border-radius:9px;padding:24px;cursor:pointer}#drop strong{font-size:17px}#drop small{color:#536960}#drop.over{background:#d9ede0;outline:2px solid #176b53}#pick{position:absolute;width:1px;height:1px;opacity:0}#drop:focus-within{outline:3px solid #176b53;outline-offset:3px}button,.btn,.choose{background:#176b53;color:#fff;border:1px solid #176b53;border-radius:7px;padding:9px 14px;cursor:pointer;font:600 14px/1.4 system-ui,Segoe UI,sans-serif;text-decoration:none;display:inline-block}button:hover,.btn:hover,#drop:hover .choose{background:#11513f}button:active,.btn:active{transform:translateY(1px)}button:focus-visible,.btn:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #238667;outline-offset:3px}.choose{margin-top:8px}.meta{font-size:13px;margin-top:12px}summary{cursor:pointer;font-weight:650;color:#176b53}details p{font-size:13px;margin:12px 0}textarea{width:100%;min-height:150px;resize:vertical;border:1px solid #aabdb1;border-radius:7px;padding:10px;color:#21332e;background:#fff;font:14px/1.5 Consolas,monospace}.results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:32px 0 12px}.card{margin:12px 0;overflow-x:auto}.card>b{display:block;overflow-wrap:anywhere;font-size:16px;margin-bottom:10px}.card>div{margin:8px 0;color:#536960}.card .warn{color:#973c2b;background:#fff1ed;border-radius:6px;padding:9px 12px}.card .btn{margin-top:10px}table{border-collapse:collapse;width:100%;margin:12px 0;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #dce7df;padding:9px 10px;text-align:right}th{background:#edf5ef;color:#2b5140;font-size:13px}#status{color:#536960;font-size:14px}[hidden]{display:none!important}@media(max-width:700px){.workspace{grid-template-columns:1fr}main{padding-block:20px}.panel,.card{padding:18px}.results-head{margin-top:24px}}
 </style></head><body>
-<h1>Điền size và mét PVC vào Commercial Invoice</h1>
-<div>Chọn một hoặc nhiều file .xlsx. File được xử lý ngay trên máy bạn, không gửi đi đâu.</div>
-<details class="card"><summary>Bảng size PVC (inch = mm), sửa được</summary>
-<textarea id="sizes">15/16=24
+<div id="drop-overlay" aria-hidden="true" hidden>Thả tệp Excel để xử lý</div>
+<style>#drop-overlay{position:fixed;inset:12px;z-index:10;display:grid;place-items:center;border:2px dashed #176b53;border-radius:12px;background:rgba(232,245,237,.95);color:#14533f;font-size:clamp(19px,3vw,28px);font-weight:700;pointer-events:none}</style>
+<header><div class="wrap"><h1>Điền size và mét PVC</h1><p class="intro">Bổ sung thông tin PVC vào Commercial Invoice. Tệp được xử lý trên máy của bạn.</p></div></header>
+<main class="wrap"><div class="workspace"><section class="panel" aria-labelledby="upload-title"><h2 id="upload-title">Chọn tệp Excel</h2><label id="drop"><strong>Kéo thả tệp vào đây</strong><small>Chọn một hoặc nhiều tệp .xlsx</small><span class="choose">Chọn tệp Excel</span>
+<input id="pick" type="file" accept=".xlsx" multiple></label><p class="meta">Sau khi xử lý, kiểm tra bảng tổng hợp và tải tệp kết quả bên dưới.</p></section>
+<details class="panel"><summary>Bảng quy đổi size PVC</summary><p>Mỗi dòng theo dạng inch=mm. Chỉnh bảng trước khi chọn tệp.</p>
+<label for="sizes">Size inch = mm</label><textarea id="sizes">15/16=24
 1-3/16=30
 1-5/16=33
 1-11/16=43
 2-1/4=57
-2-1/2=64</textarea></details>
-<label id="drop">Kéo thả file vào đây, hoặc bấm để chọn file
-<input id="pick" type="file" accept=".xlsx" multiple hidden></label>
-<button id="all" hidden>Tải tất cả (.zip)</button>
-<div id="out"></div>
+2-1/2=64</textarea></details></div>
+<section aria-labelledby="results-title"><div class="results-head"><h2 id="results-title">Kết quả</h2><button id="all" hidden>Tải tất cả</button></div><p id="status" role="status">Chưa có tệp nào được xử lý.</p><div id="out"></div></section></main>
 <script>/*!
 
 JSZip v3.10.1 - A JavaScript class for generating and reading zip files
@@ -182,13 +175,15 @@ async function processFile(file,sizes){
 }
 
 let results=[],urls=[];
-const out=document.getElementById('out'),all=document.getElementById('all');
+const out=document.getElementById('out'),all=document.getElementById('all'),status=document.getElementById('status');
 const h=(tag,text,parent,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;parent?.appendChild(e);return e};
 function link(blob,name,parent){const a=h('a','Tải file kết quả',parent,'btn');a.href=URL.createObjectURL(blob);urls.push(a.href);a.download=name;return a}
 let run=0;
 async function handle(files){
+  if(!files.length)return;
   const me=++run,sizes=sizeTable();
   urls.forEach(URL.revokeObjectURL);urls=[];results=[];out.textContent='';all.hidden=true;
+  status.textContent=`Đang xử lý ${files.length} tệp...`;
   const used=new Set();
   for(const file of files){
     const card=h('div',null,out,'card');h('b',file.name,card);
@@ -209,14 +204,15 @@ async function handle(files){
         s.warns.forEach(w=>h('div',w,card,'warn'));
       }
       link(blob,name,card);results.push({name,blob});
-    }catch(e){h('div','Lỗi: '+e.message,card,'warn')}
+    }catch(e){if(me!==run)return;h('div','Lỗi: '+e.message,card,'warn')}
   }
   all.hidden=results.length<2;
+  status.textContent=`Đã xử lý ${files.length} tệp, ${results.length} tệp có kết quả.`;
 }
-all.onclick=async()=>{const z=new JSZip();results.forEach(r=>z.file(r.name,r.blob));const a=document.createElement('a');a.href=URL.createObjectURL(await z.generateAsync({type:'blob'}));a.download='ket_qua.zip';a.click();urls.push(a.href)};
-const pick=document.getElementById('pick'),drop=document.getElementById('drop');
+all.onclick=()=>out.querySelectorAll('a[download]').forEach(a=>a.click());
+const pick=document.getElementById('pick'),overlay=document.getElementById('drop-overlay');
 pick.onchange=()=>{handle([...pick.files]);pick.value=''};
-drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
-drop.ondragleave=()=>drop.classList.remove('over');
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');handle([...e.dataTransfer.files])};
+window.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();overlay.hidden=false}});
+window.addEventListener('dragleave',e=>{if(!e.relatedTarget)overlay.hidden=true});
+window.addEventListener('drop',e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();overlay.hidden=true;handle([...e.dataTransfer.files])}});
 </script></body></html>
