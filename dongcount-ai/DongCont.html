@@ -137,8 +137,6 @@ td.miss{background:#fff1d6}
 <section aria-labelledby="previewTitle">
  <div class="toolbar"><div><h2 id="previewTitle">Xem trước hàng đóng container</h2><p id="previewInfo" class="hint">Chưa có dữ liệu.</p></div><button id="exportButton" class="primary" disabled>Xuất Excel</button></div>
  <div id="summary" class="summary"><span>Tổng QTY <b id="qtyTotal">—</b></span><span>Tổng PKGS <b id="pkgsTotal">—</b></span><span id="groupCount"></span></div>
- <div id="totalCheck" class="message error" role="alert" hidden></div>
- <div id="poCheck" class="message error" role="alert" hidden></div>
  <div id="grossCheck" class="message error" role="alert" hidden></div>
  <div id="exportError" class="message error" role="alert" hidden></div>
  <div class="tabs" role="group" aria-label="Chế độ xem"><button id="modeCbm" aria-pressed="true">Dữ liệu CBM</button><button id="modeFile" aria-pressed="false" disabled>Xem trước file xuất</button></div>
@@ -526,10 +524,7 @@ function parseCbm(wb,opts={}){
  const kept=rows.filter(r=>r.keep).map(({keep,...r})=>r);
  if(!thinhForm&&!kept.length&&!contIndex)throw new Error(`Không có hàng nào trong cột ${cont.name} của sheet ${ws.name}.`);
  const totals={qty:kept.reduce((s,r)=>s+(r.qty??0),0),pkgs:kept.reduce((s,r)=>s+(r.pkgs??0),0)};
- // What the CBM's own total row says for this cont, to cross-check the rows read; null when it has no usable number.
- const fileTotal=col=>{try{return numeric(read(`${col}${totalRow}`),'');}catch{return null;}};
- const fileTotals={qty:fileTotal(cont.sets),pkgs:fileTotal(cont.carton)};
- return {thinhForm,rows:kept,groups:groups.map((g,index)=>({...g,index})).filter(g=>kept.some(r=>r.group===g.index)),totals,fileTotals,title,sheetName:ws.name,sheets,conts,contIndex,totalRow,map:m||{row:labelRow,...columns,sets:cont.sets,carton:cont.carton}};
+ return {thinhForm,rows:kept,groups:groups.map((g,index)=>({...g,index})).filter(g=>kept.some(r=>r.group===g.index)),totals,title,sheetName:ws.name,sheets,conts,contIndex,totalRow,map:m||{row:labelRow,...columns,sets:cont.sets,carton:cont.carton}};
 }
 function findRegion(ws,config){
  let total=null,final=null;
@@ -860,24 +855,16 @@ function numberCell(text,mismatch){
  return `<td ${attributes}>${escapeHTML(text)}</td>`;
 }
 function renderPreview(){
- showMessage('poCheck','');
  const parsed=state.parsed;$('empty').hidden=!!parsed;
- if(!parsed){showMessage('totalCheck','');showMessage('grossCheck','');$('previewBody').replaceChildren();$('qtyTotal').textContent='—';$('pkgsTotal').textContent='—';$('groupCount').textContent='';$('previewInfo').textContent='Chưa có dữ liệu.';return;}
+ if(!parsed){showMessage('grossCheck','');$('previewBody').replaceChildren();$('qtyTotal').textContent='—';$('pkgsTotal').textContent='—';$('groupCount').textContent='';$('previewInfo').textContent='Chưa có dữ liệu.';return;}
  const {totals}=parsed,rows=catalogRows(parsed.rows,state.declarations),groups=orderedGroups(rows);
- const listed=parsed.title.match(/\b\d{5,6}\b/g)||[];
- const extra=[...new Set(rows.map(r=>r.po).filter(po=>!listed.includes(po)))];
- if(parsed.title.includes('+')&&listed.length&&extra.length){
-  showMessage('poCheck',`PO có trong bảng nhưng khác danh sách ở tiêu đề: ${extra.join(', ')}. Đang dùng số PO tại dòng hàng.`);
- }
  // Catalog columns: a box row has no description, unit or price of its own; yellow marks a missing value.
  // The description is only expected once a declaration is loaded (old DO-PKL-INV files do not supply it).
  const catalogKeys=r=>r.auxiliary?['kg','hs']:[...(state.declarations.size?['desc']:[]),'unit','kg','hs','price'],flag=hasCatalog()&&!parsed.thinhForm;
- const {fileTotals}=parsed,checked=['qty','pkgs'].filter(k=>fileTotals?.[k]!=null),diff=checked.filter(k=>fileTotals[k]!==totals[k]);
  
  $('previewInfo').textContent=`${rows.length} dòng DO · ${rows.filter(r=>!r.auxiliary).length} dòng INV · ${rows.filter(r=>r.auxiliary).length} thùng phụ`;
  const gross=grossCheck(rows,state.declarations);
  showMessage('grossCheck',gross.length?`Tổng KG lệch Gross của tờ khai: ${gross.map(g=>`TK ${g.soTK}: KG tool cộng ${numberFormat.format(g.tool)}, tờ khai ghi ${numberFormat.format(g.gross)}`).join(' · ')}. Kiểm tra KG/thùng của các mã thuộc tờ khai đó.`:'');
- showMessage('totalCheck',diff.length?`Tổng không khớp dòng tổng của file CBM (dòng ${parsed.totalRow}): ${diff.map(k=>`${k==='qty'?'QTY':'PKGS'} tool đọc ${numberFormat.format(totals[k])}, file ghi ${numberFormat.format(fileTotals[k])}`).join(' · ')}. Kiểm tra dòng bị sót hoặc công thức tổng trước khi xuất.`:'');
  // Missing catalog values listed per CODE (a box row counts under its main item's code).
  const gaps=new Map(),label={desc:'mô tả',unit:'UNIT',kg:'KG',hs:'HS',price:'giá'};
  if(flag)for(const r of rows)for(const k of catalogKeys(r))if(blank(r[k])){const code=r.catalogCode||`(không CODE, dòng ${r.sourceRow})`;if(!gaps.has(code))gaps.set(code,new Set());gaps.get(code).add(label[k]);}
