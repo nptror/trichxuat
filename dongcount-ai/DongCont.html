@@ -610,9 +610,17 @@ function replaceRegion(ws,region,count){
  return samples;
 }
 function orderedGroups(rows){
- const grouped=new Map();
- for(const row of rows){const group=row.group??0;if(!grouped.has(group))grouped.set(group,[]);grouped.get(group).push(row);}
- return [...grouped].sort(([a],[b])=>a-b).map(([group,items])=>({group,items}));
+ const groups=[];
+ let current;
+ for(const row of rows){
+  const group=row.group??0;
+  if(!current||current.group!==group){
+   current={group,items:[]};
+   groups.push(current);
+  }
+  current.items.push(row);
+ }
+ return groups;
 }
 function setFormula(cell,formula,result){cell.value={formula,result};}
 function mergePo(ws,entries){
@@ -702,7 +710,7 @@ function fillPackingSheet(ws,rows,region){
 function fillInvoice(ws,rows,region){
  // One INV line per item; its QTY includes extra cartons that carry their own quantity.
  const extra=new Map();for(const r of rows)if(r.auxiliary&&r.qty)extra.set(r.parentId,(extra.get(r.parentId)??0)+r.qty);
- const items=orderedGroups(rows).flatMap(g=>g.items).filter(r=>!r.auxiliary).map(r=>({...r,qty:(r.qty??0)+(extra.get(r.id)??0)})),styles=replaceRegion(ws,region,items.length+1),entries=[];
+ const items=rows.filter(r=>!r.auxiliary).map(r=>({...r,qty:(r.qty??0)+(extra.get(r.id)??0)})),styles=replaceRegion(ws,region,items.length+1),entries=[];
  let current=region.start;
  for(const item of items){
   const r=current++;
