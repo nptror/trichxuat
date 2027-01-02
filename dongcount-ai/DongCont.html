@@ -88,8 +88,9 @@ td.miss{background:#fff1d6}
 <body>
 <header><div class="brand"><img class="brand-logo" src="https://i.ibb.co/HfCP0gZR/Chat-GPT-Image-Nov-3-2026-05-58-47-AM.png" alt="Logo Xuất form DO-INV" width="64" height="64" referrerpolicy="no-referrer"><div><h1>Xuất form DO-INV <span class="brand-ai">AI<span class="ai-orbit" aria-hidden="true"></span></span></h1></div></div><span class="privacy">Excel xử lý trên máy · AI chỉ nhận gợi ý về cột</span></header>
 <main>
+<div class="tabs" role="group" aria-label="Chọn luồng"><button id="flowCbm" type="button" aria-pressed="true">Tạo DO/INV từ CBM</button><button id="flowExisting" type="button" aria-pressed="false">Ghép tờ khai vào DO/INV có sẵn</button></div>
 <section class="import" aria-label="Nạp file">
- <div class="slot">
+ <div class="slot" id="cbmSlot">
   <div class="slot-head"><span class="step">1</span>File CBM<button id="clearCbm" class="danger mini" type="button" hidden>Bỏ file</button></div>
   <label class="zone" id="cbmZone" for="cbmFile"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5v2a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2"/><path d="M10 3.5v9"/><path d="m6 7.5 4-4 4 4"/></svg><span><b id="cbmInfo">Chọn file CBM</b><small id="cbmHint">Bấm để chọn, hoặc kéo thả file .xlsx vào đây</small></span><input id="cbmFile" type="file" accept=".xlsx"></label>
   <div class="slot-actions"><button id="folderLoad" type="button" hidden>Lấy file mới nhất</button><button id="folderPick" type="button" hidden>Chọn thư mục</button></div>
@@ -97,6 +98,11 @@ td.miss{background:#fff1d6}
    <select id="containerSelect" style="width:100%;max-width:100%"></select>
   </label>
   <div id="cbmError" class="message error" role="alert" hidden></div>
+ </div>
+ <div class="slot" id="existingSlot" hidden>
+  <div class="slot-head"><span class="step">1</span>File DO/INV có sẵn</div>
+  <label class="zone" id="existingZone" for="existingFile"><span><b>Chọn file DO/INV</b><small>Chọn hoặc kéo thả file Excel .xlsx có sheet DO và INV</small></span><input id="existingFile" type="file" accept=".xlsx"></label>
+  <div id="existingName" role="status"></div><div id="existingError" class="message error" role="alert" hidden></div>
  </div>
  <div class="slot">
   <div class="slot-head"><span class="step">2</span>Tờ khai hải quan<button id="clearCatalog" class="danger mini" type="button" hidden>Bỏ hết</button></div>
@@ -134,7 +140,8 @@ td.miss{background:#fff1d6}
 </details>
 <div id="libraryError" class="message error" role="alert" hidden></div>
 <div id="status" role="status">Đang nạp template. Chọn file CBM để bắt đầu.</div>
-<section aria-labelledby="previewTitle">
+<section id="existingPanel" hidden><div class="toolbar"><div><h2>Ghép tờ khai vào DO/INV</h2><p id="existingSummary" class="hint">Chọn file DO/INV và nạp tờ khai.</p></div><button id="existingExport" class="primary" disabled>Xuất bản sao Excel</button></div><div id="existingDetails" class="table-wrap"></div></section>
+<section id="cbmPanel" aria-labelledby="previewTitle">
  <div class="toolbar"><div><h2 id="previewTitle">Xem trước hàng đóng container</h2><p id="previewInfo" class="hint">Chưa có dữ liệu.</p></div><button id="exportButton" class="primary" disabled>Xuất Excel</button></div>
  <div id="summary" class="summary"><span>Tổng QTY <b id="qtyTotal">—</b></span><span>Tổng PKGS <b id="pkgsTotal">—</b></span><span id="groupCount"></span></div>
  <div id="grossCheck" class="message error" role="alert" hidden></div>
@@ -813,6 +820,7 @@ function showCatalog(){
  $('catalogInfo').textContent=n?`Đã nạp ${n} tờ khai · bấm để thêm`:'Nạp tờ khai';$('catalogZone').dataset.state=n?'done':'';
  $('catalogList').innerHTML=[...state.declarations.values()].map(d=>`<li title="${escapeHTML(d.file||'')}">TK ${escapeHTML(d.soTK)}<button type="button" data-tk="${escapeHTML(d.soTK)}" aria-label="Bỏ tờ khai ${escapeHTML(d.soTK)}" title="Bỏ tờ khai này">×</button></li>`).join('');
  $('clearCatalog').hidden=!hasCatalog();state.catalogVersion++;renderPreview();updateReady();
+ if(typeof refreshExisting==='function')refreshExisting();
 }
 async function loadCatalog(files){
  if(!files.length)return;
@@ -1081,5 +1089,6 @@ $('modeCbm').addEventListener('click',()=>setMode(false));$('modeFile').addEvent
 showCatalog();if(!window.ExcelJS)showMessage('libraryError','Không tải được ExcelJS 4.4.0. Cần kết nối mạng để tải thư viện CDN; hãy tải lại trang.');else if(!window.JSZip)showMessage('libraryError','Không tải được JSZip 3.10.1. Kiểm tra kết nối mạng rồi tải lại trang.');else initializeTemplate();
 </script>
 <script src="formats.js"></script>
+<script src="existing.js"></script>
 </body>
 </html>

@@ -1,38 +1,187 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<link rel="icon" type="image/png" href="https://i.ibb.co/5XCc92gP/Chat-GPT-Image-Nov-3-2026-05-58-29-AM.png">
+<link rel="icon" type="image/png" href="assets/to-khai-icon.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trích xuất tờ khai hải quan</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#202b29;background:#f4f6f5;font-size:14px;accent-color:#176b53}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{border:1px solid #cbd5d1;border-radius:6px;background:white;padding:9px 14px;cursor:pointer;color:inherit}button:hover:not(:disabled){background:#edf4f0}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:#176b53;color:white;border-color:#176b53}button.primary:hover:not(:disabled){background:#11513f}button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #2b9878;outline-offset:3px}header{background:white;border-bottom:1px solid #dce3df;padding:22px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px}h1{font-size:23px;margin:0 0 5px;letter-spacing:-.6px}p{margin:0;color:#63716b;line-height:1.6}.privacy{font-size:12px;color:#176b53;background:#edf5f0;padding:8px 12px;border-radius:5px;white-space:nowrap}main{padding:24px 30px;max-width:1800px;margin:auto}.import{display:grid;grid-template-columns:minmax(280px,1fr) minmax(300px,1.5fr);gap:22px;margin-bottom:24px}.drop{border:1px dashed #9eafa7;background:#fff;border-radius:8px;padding:24px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px}.drop.drag{background:#e6f5ed;border-color:#176b53}.drop strong{font-size:17px}.drop small{color:#63716b}.files{background:#fff;border:1px solid #dce3df;border-radius:8px;padding:18px;min-width:0}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}h2{font-size:15px;margin:0}.count{font-size:12px;color:#63716b}.file-list{max-height:160px;overflow:auto}.file{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid #edf0ee}.file-name{overflow-wrap:anywhere;font-weight:600}.file small{color:#63716b;display:block;margin-top:4px}.file button{padding:5px 10px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0 12px;flex-wrap:wrap}.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.actions label{font-size:13px;display:flex;align-items:center;gap:5px}.hint{font-size:12px;margin:8px 0}.table-wrap{overflow:auto;max-height:62vh;background:white;border:1px solid #cbd5d1;border-radius:6px;min-height:220px}table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;font-size:13px}#output th{background:#ffff00;position:sticky;top:0;z-index:2;height:46px}#output th,#output td{border-right:1px solid #d4d9d6;border-bottom:1px solid #d4d9d6;padding:11px 10px;text-align:center;vertical-align:middle;white-space:pre-wrap;overflow-wrap:anywhere}#output #output #output #output #output #output #output td[data-key]{cursor:pointer}#output td[data-key]:hover{background:#fff6ce;box-shadow:inset 0 0 0 1px #ccac38}#output tr.duplicate td{background:#fff3cd}#output tr.duplicate:hover td{background:#ffeaa7}#output tr.duplicate td[data-key]:hover{background:#ffd56b;box-shadow:inset 0 0 0 1px #b27b10}input[type=checkbox]{width:16px;height:16px;cursor:pointer}#empty{text-align:center;padding:64px 20px}#empty strong{display:block;margin-bottom:8px}#errors{color:#9a2828}#errors p{color:inherit;background:#fff0ee;border:1px solid #f0d1ca;padding:10px 14px;margin:8px 0;border-radius:5px}#status{min-height:22px;font-size:13px;color:#176b53}dialog{border:1px solid #cbd5d1;border-radius:10px;padding:24px;max-width:calc(100vw - 32px)}dialog::backdrop{background:#17272066}#duplicate{width:420px}#duplicate p{margin:16px 0 24px;color:#202b29}#source{width:min(1100px,94vw);height:90vh;margin:5vh 2vw 5vh auto;padding:0}#source header{padding:15px 20px}#sourceTitle{font-size:14px;overflow-wrap:anywhere}#sourceBody{height:calc(100% - 75px);overflow:auto;padding:24px;background:#f4f4f1;font-family:Consolas,monospace}#sourceBody table{width:1240px;min-width:1240px;table-layout:fixed;font-family:Consolas,monospace;background:white;font-size:12px}#sourceBody td{min-width:32px;padding:4px;border:1px solid #e5e5e0;max-width:650px;white-space:pre-wrap}#sourceBody .source-cell{outline:3px solid #dd3925;outline-offset:-2px;background:#ffce83!important;animation:pulse .55s ease-in-out 3}@keyframes pulse{50%{background:#ff9d49}}#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#203c31;color:white;padding:12px 20px;border-radius:7px;z-index:20;box-shadow:0 5px 20px #142a2426}#tests{white-space:pre-wrap;background:#fff;padding:16px;border:1px solid #cad8cf;border-radius:6px;font:12px/1.7 Consolas,monospace;margin-bottom:20px}[hidden]{display:none!important}footer{font-size:12px;color:#748079;display:flex;justify-content:space-between;gap:12px;margin-top:12px}@media(max-width:700px){header{padding:20px;align-items:flex-start;flex-direction:column}main{padding:18px}.import{grid-template-columns:1fr;gap:14px}h1{font-size:21px}.privacy{white-space:normal}.table-wrap{max-height:65vh}#source{width:96vw;margin:3vh auto;height:94vh}footer{flex-direction:column}}@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
-#output td[data-key]{cursor:cell;user-select:none;touch-action:pan-x}
-#output td[data-key].cell-selected,#output tr.duplicate td.cell-selected{background:#d5eee3;box-shadow:inset 0 0 0 2px #176b53}
-.brand{display:flex;align-items:center;gap:14px;min-width:0}.brand-logo{display:block;width:64px;height:64px;object-fit:contain;flex-shrink:0}@media(max-width:700px){.brand-logo{width:48px;height:48px}.brand{gap:10px}}
-/* Large scrollbars for easy grabbing (Chromium/Edge/Safari). Firefox only supports thin/auto widths. */
-.table-wrap::-webkit-scrollbar{height:18px;width:14px}.table-wrap::-webkit-scrollbar-track{background:#eef2f0;border-radius:9px}.table-wrap::-webkit-scrollbar-thumb{background:#9fb3aa;border-radius:9px;border:3px solid #eef2f0}.table-wrap::-webkit-scrollbar-thumb:hover{background:#6f8c80}.table-wrap::-webkit-scrollbar-thumb:active{background:#176b53}.table-wrap::-webkit-scrollbar-corner{background:#eef2f0}
+:root {
+  color-scheme: light dark;
+  --page:#f3f6f4; --surface:#fdfefd; --ink:#172f28; --muted:#51665e; --line:#d3dfd8;
+  --green:#155c47; --on-green:#fbfdfb; --tint:#e9f3ed; --hover:#dbebe1; --edge:#7e9c8d;
+  --selected:#c8e8d7; --warn:#fff0c6; --warn-ink:#6f5110; --error:#983d32; --error-bg:#ffede9;
+  font:15px/1.5 "Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--page); accent-color:var(--green);
+}
+@media (prefers-color-scheme:dark) {
+  .brand-logo {background:#e9f3ed; border-radius:8px}
+  :root {--page:#12201b; --surface:#1c2a24; --ink:#ebf4ee; --muted:#b1c5b8; --line:#3c5045;
+    --green:#9cddbc; --on-green:#103827; --tint:#263d31; --hover:#314b3b; --edge:#779580;
+    --selected:#315a45; --warn:#483e26; --warn-ink:#f1d68b; --error:#ffafa0; --error-bg:#412a26;}
+}
+* {box-sizing:border-box}
+body {margin:0}
+h1,h2,h3,p {margin:0}
+h1 {font-size:clamp(21px,2.4vw,32px); line-height:1.22; letter-spacing:-.035em}
+h2 {font-size:20px; letter-spacing:-.025em}
+p,small,footer {color:var(--muted)}
+button,input,summary {font:inherit}
+button {border:1px solid var(--edge); border-radius:8px; background:var(--surface); color:var(--ink); padding:8px 15px;
+  min-height:40px; cursor:pointer; font-size:14px; font-weight:600; white-space:nowrap}
+button.primary,.choose-label {background:var(--green); border-color:var(--green); color:var(--on-green)}
+button:hover:not(:disabled) {background:var(--hover)}
+button.primary:hover:not(:disabled) {background:var(--green); filter:brightness(.92)}
+button:active:not(:disabled) {transform:translateY(1px)}
+button:disabled {color:var(--muted); background:var(--page); border-color:var(--line); cursor:not-allowed}
+:focus-visible {outline:3px solid var(--green); outline-offset:3px}
+[hidden] {display:none!important}
+.masthead {background:var(--surface); border-bottom:1px solid var(--line)}
+.shell {width:min(1440px,100%); margin-inline:auto; padding-inline:clamp(16px,4vw,58px)}
+.brand,.brand-group,.section-title,.actions,.toolbar,.file,footer,#source header {display:flex; align-items:center; gap:12px}
+.brand {justify-content:space-between; padding-block:18px}
+.brand-logo {width:54px; height:54px; object-fit:contain; flex:none}
+.brand p {font-size:14px; margin-top:3px}
+.privacy {max-width:200px; padding-left:15px; border-left:2px solid var(--edge); color:var(--muted); font-size:12px}
+.privacy strong {display:block; color:var(--green); font-size:14px}
+main {padding-block:clamp(20px,3vw,42px)}
+.import,.results {background:var(--surface); border:1px solid var(--line); border-radius:14px}
+.import {display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); overflow:hidden}
+.import-pane,.files {padding:clamp(18px,2.4vw,32px); min-width:0}
+.files {border-left:1px solid var(--line)}
+.section-title,.toolbar {justify-content:space-between; flex-wrap:wrap}
+.section-title {margin-bottom:14px}
+h2 .count {margin-left:5px; vertical-align:middle}
+.count {font-size:12px; letter-spacing:0; font-weight:600; color:var(--muted); white-space:nowrap}
+h2 .count {padding:3px 8px; background:var(--page); border-radius:6px}
+.drop {display:grid; width:100%; min-height:132px; justify-items:start; align-content:center; gap:4px; padding:18px 20px;
+  white-space:normal; text-align:left; border:1px dashed var(--edge); background:var(--tint)}
+.drop strong {font-size:17px; letter-spacing:-.015em}
+.drop small {font-weight:400; font-size:13px}
+.choose-label {display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:7px; margin-top:7px}
+.choose-label svg {width:17px; height:17px}
+.import-pane.drag .drop {background:var(--selected); outline:2px solid var(--green); outline-offset:-2px}
+.file-list {max-height:164px; overflow:auto}
+.file-list>p {padding:22px 0; border-top:1px solid var(--line); font-size:14px}
+.file {justify-content:space-between; border-top:1px solid var(--line); padding:9px 2px}
+.file-name,#sourceTitle {overflow-wrap:anywhere}
+.file-name {font-size:14px; font-weight:600}
+.file small {display:block}
+.remove {border-color:transparent; color:var(--error); font-size:13px; padding:5px 9px}
+#status {font-size:14px; color:var(--green)}
+#status:not(:empty),#errors p {margin:12px 0}
+#errors p {color:var(--error); background:var(--error-bg); padding:10px 16px; border-radius:8px}
+.results {margin-top:22px; overflow:hidden}
+.toolbar {padding:18px 24px}
+.actions {flex-wrap:wrap; gap:8px}
+.actions label,summary {cursor:pointer; font-size:14px}
+.actions label {display:flex; align-items:center; gap:6px; min-height:40px}
+input[type=checkbox] {width:16px; height:16px}
+#selectedCount {white-space:normal}
+.table-wrap {overflow:auto; max-height:62vh; background:var(--surface); border-block:1px solid var(--line)}
+.table-wrap:focus-visible {outline-offset:-3px}
+table {border-collapse:separate; border-spacing:0; table-layout:fixed; width:max-content; font-size:13px; font-variant-numeric:tabular-nums}
+#output th,#output td {padding:11px 10px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); white-space:pre-wrap; overflow-wrap:anywhere; text-align:center}
+#output th {position:sticky; top:0; z-index:1; background:var(--tint); color:var(--green); height:46px}
+#output td {cursor:cell; user-select:none; touch-action:pan-x pan-y}
+#output td:is([data-key=thongTin],[data-key=moTa],[data-key=nguoiXK]) {text-align:left}
+#output tr.duplicate td {background:var(--warn)}
+#output td:hover {box-shadow:inset 0 0 0 1px var(--edge)}
+#output td.cell-selected,#output tr.duplicate td.cell-selected {background:var(--selected); box-shadow:inset 0 0 0 2px var(--green)}
+#output td:focus-visible {outline-offset:-3px}
+.table-wrap::-webkit-scrollbar {height:16px; width:14px}
+.table-wrap::-webkit-scrollbar-track {background:var(--page)}
+.table-wrap::-webkit-scrollbar-thumb {background:var(--edge); border:3px solid var(--page); border-radius:10px}
+#empty {display:grid; justify-items:center; gap:5px; text-align:center; padding:clamp(30px,5vw,68px) 18px}
+#empty svg {width:36px; height:36px; margin-bottom:6px; color:var(--edge); stroke-width:1.4}
+#empty strong {font-size:17px}
+#empty p,details p {font-size:14px}
+details {padding:12px 24px}
+summary {color:var(--green); font-weight:600; width:fit-content}
+details p {margin-top:8px; max-width:85ch}
+.legend {color:var(--warn-ink); background:var(--warn); padding:1px 5px; border-radius:4px}
+footer {justify-content:space-between; align-items:flex-start; margin:12px 2px; font-size:12px}
+dialog {background:var(--surface); color:var(--ink); border:1px solid var(--edge); border-radius:14px; padding:24px; max-width:calc(100vw - 24px)}
+dialog::backdrop {background:#10261dc0}
+#duplicate {width:410px}
+#duplicate p {margin:12px 0 22px}
+#source[open] {display:flex; flex-direction:column; width:min(1200px,96vw); height:90dvh; padding:0}
+#source header {justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--line)}
+#sourceTitle {font-size:16px}
+#sourceBody {overflow:auto; flex:1; padding:16px; background:var(--page)}
+#sourceBody table {width:1240px; font:12px/1.5 Consolas,monospace; background:var(--surface)}
+#sourceBody td {padding:4px; border:1px solid var(--line); white-space:pre-wrap}
+#sourceBody .source-cell {background:var(--warn); outline:3px solid var(--warn-ink); outline-offset:-3px}
+#toast {position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--surface); padding:10px 18px; border-radius:8px; z-index:2; max-width:94vw}
+#tests {white-space:pre-wrap; overflow-wrap:anywhere}
+@media (max-width:767px) {
+  .import {grid-template-columns:1fr}
+  .files {border-left:0; border-top:1px solid var(--line)}
+  .brand {flex-wrap:wrap; gap:8px}
+  .privacy {max-width:none; border:0; padding:0}
+  .privacy strong {display:inline; font-size:inherit; margin-right:5px}
+  .brand-logo {width:42px; height:42px}
+  .brand p {font-size:13px}
+  .toolbar,details {padding:14px 16px}
+  .actions {gap:6px}
+  footer {display:grid; gap:5px}
+}
 </style>
 </head>
 <body>
-<header><div class="brand"><img class="brand-logo" src="https://i.ibb.co/5XCc92gP/Chat-GPT-Image-Nov-3-2026-05-58-29-AM.png" alt="Logo Trích xuất tờ khai" width="64" height="64" referrerpolicy="no-referrer"><div><h1>Trích xuất tờ khai hải quan</h1><p>Từ tờ khai Excel đến bảng Output, có đối chiếu từng ô nguồn.</p></div></div><span class="privacy">Xử lý trên máy · Không tải tờ khai lên máy chủ</span></header>
-<main>
-<pre id="tests" hidden aria-live="polite"></pre>
-<section class="import" aria-label="Nhập tờ khai">
-<div id="drop" class="drop"><strong>Kéo thả tờ khai vào đây</strong><p>Chọn nhiều file để gộp vào một bảng Output.</p><button id="choose" class="primary">Chọn file Excel</button><input id="upload" type="file" accept=".xlsx,.xls" multiple hidden><small>Hỗ trợ .xlsx, .xls · Tìm dữ liệu theo nhãn</small></div>
-<div class="files"><div class="section-title"><h2>Tờ khai đã nạp</h2><span id="fileCount" class="count">0 file</span></div><div id="fileList" class="file-list"><p>Chưa có tờ khai. Chọn file để bắt đầu.</p></div></div>
-</section>
-<div id="status" role="status"></div><div id="errors" role="alert"></div>
-<section aria-labelledby="outputTitle"><div class="toolbar"><div><h2 id="outputTitle">Sheet Output <span id="rowCount" class="count">· 0 dòng</span></h2></div><div class="actions"><span id="selectedCount" class="count">0 ô đã chọn</span><label><input id="withHeader" type="checkbox"> Kèm tiêu đề</label><button id="copy" disabled>Copy</button><button id="download" class="primary" disabled>Tải output.xlsx</button><button id="clear" disabled>Xóa tất cả</button></div></div>
-<p class="hint">Kéo chuột để chọn nhiều dòng, nhiều cột rồi Ctrl+C để copy · Shift + click hoặc Shift + phím mũi tên để mở rộng vùng chọn · Nhấp đúp ô để xem nguồn ·<span style="background:#fff3cd;padding:1px 6px;border-radius:4px;border:1px solid #ffe082;color:#7a5a00">Màu vàng: Trùng người xuất khẩu</span></p>
-<div id="tableWrap" class="table-wrap" tabindex="0" aria-label="Bảng Output. Ctrl+C để copy các ô đã chọn."><table id="output"><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table><div id="empty"><strong>Bảng Output đang trống</strong><p>Dữ liệu từ các tờ khai sẽ hiển thị ở đây, gồm các trường đã đánh dấu và cột thông tin tổng hợp.</p></div></div>
-<footer><span>Số và ngày theo định dạng Việt Nam. Số kiện và Tổng Gross là số chung của tờ khai, lặp lại ở mỗi dòng hàng.</span><span>Dữ liệu chỉ giữ trong phiên hiện tại.</span></footer></section>
+<header class="masthead"><div class="brand shell">
+  <div class="brand-group"><img class="brand-logo" src="assets/to-khai-icon.png" alt="" width="54" height="54">
+    <div><h1>Trích xuất tờ khai hải quan</h1><p>Gộp dữ liệu Excel và đối chiếu từng ô với tờ khai gốc.</p></div>
+  </div>
+  <span class="privacy"><strong>Xử lý trên máy</strong> Dữ liệu chỉ giữ trong phiên này.</span>
+</div></header>
+<main class="shell">
+  <pre id="tests" hidden aria-live="polite"></pre>
+  <section class="import" aria-label="Nhập tờ khai">
+    <div class="import-pane" id="drop">
+      <div class="section-title"><h2>Nạp tờ khai</h2></div>
+      <button id="choose" class="drop" aria-describedby="fileHint">
+        <strong>Kéo thả tờ khai vào đây</strong>
+        <small id="fileHint">Chọn một hoặc nhiều tệp .xls hoặc .xlsx</small>
+        <span class="choose-label"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5v2a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2"/><path d="M10 3.5v9"/><path d="m6 7.5 4-4 4 4"/></svg> Chọn tệp Excel</span>
+      </button>
+      <input id="upload" type="file" accept=".xlsx,.xls" multiple hidden>
+    </div>
+    <div class="files">
+      <div class="section-title"><h2>Tờ khai đã nạp <span id="fileCount" class="count">0 tệp</span></h2>
+        <button id="clear" class="remove" hidden>Xóa tất cả</button>
+      </div>
+      <div id="fileList" class="file-list"><p>Chưa có tệp nào được nạp.</p></div>
+    </div>
+  </section>
+  <div id="status" role="status"></div>
+  <div id="errors" role="alert"></div>
+  <section class="results" aria-labelledby="outputTitle">
+    <div class="toolbar"><h2 id="outputTitle">Bảng kết quả <span id="rowCount" class="count">0 dòng</span></h2>
+      <div class="actions">
+        <span id="selectedCount" class="count" hidden></span>
+        <label id="headerOption" hidden><input id="withHeader" type="checkbox"> Kèm tiêu đề</label>
+        <button id="viewSource" disabled hidden>Xem nguồn</button>
+        <button id="copy" disabled hidden>Sao chép</button>
+        <button id="download" class="primary" disabled>Tải output.xlsx</button>
+      </div>
+    </div>
+    <div id="tableWrap" class="table-wrap" tabindex="0" aria-label="Bảng kết quả. Nhấn Ctrl+C để sao chép vùng đã chọn.">
+      <table id="output" aria-labelledby="outputTitle" hidden><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table>
+      <div id="empty"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 2.5H5.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V7z"/><path d="M11.5 2.5V7H16"/><path d="M7 11h6M7 14h4"/></svg><strong>Chưa có dòng hàng</strong><p>Nạp tờ khai Excel để xem kết quả tại đây.</p></div>
+    </div>
+    <details><summary>Cách chọn ô và đối chiếu</summary>
+      <p>Kéo chuột để chọn vùng. Giữ Shift và nhấp ô cuối hoặc dùng Shift cùng phím mũi tên để mở rộng vùng chọn. Nhấn Ctrl+C để sao chép.</p>
+      <p>Chọn một ô rồi bấm Xem nguồn để đối chiếu. Bạn cũng có thể nhấp đúp hoặc nhấn Enter. Dùng phím cách để chọn ô đang có tiêu điểm.</p>
+      <p><span class="legend">Dòng màu vàng</span> cho biết người xuất khẩu xuất hiện trên nhiều dòng.</p>
+    </details>
+  </section>
+  <footer><span>Số và ngày hiển thị theo định dạng Việt Nam.</span><span>Số kiện và tổng Gross là số chung của tờ khai, lặp lại ở mỗi dòng hàng.</span></footer>
 </main>
 <dialog id="duplicate" aria-labelledby="duplicateTitle"><h2 id="duplicateTitle">Tờ khai trùng</h2><p id="duplicateText"></p><form method="dialog" class="actions"><button value="no" autofocus>Không</button><button value="yes" class="primary">Có, ghi đè</button></form></dialog>
 <dialog id="source" aria-labelledby="sourceTitle"><header><h2 id="sourceTitle"></h2><button id="closeSource" aria-label="Đóng tờ khai gốc">Đóng ×</button></header><div id="sourceBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script>
 'use strict';
 // All extraction rules use labels and relative rows; column indexes are zero-based.
@@ -191,8 +340,8 @@ function toTSV(rows,withHeader=false,fields=FIELDS){
 }
 function render(){
  state.rows.forEach((r,i)=>r.values.stt=i+1);
- $('fileCount').textContent=`${state.files.size} file`;$('rowCount').textContent=`· ${state.rows.length} dòng`;
- $('fileList').innerHTML=state.files.size?[...state.files].map(([id,f])=>`<div class="file"><div><div class="file-name">${escapeHTML(f.name)}</div><small>Số TK ${escapeHTML(f.soTK)} · ${state.rows.filter(r=>r.fileId===id).length} dòng hàng</small></div><button data-remove="${id}" ${state.busy?'disabled':''}>Xóa</button></div>`).join(''):'<p>Chưa có tờ khai. Chọn file để bắt đầu.</p>';
+ $('fileCount').textContent=`${state.files.size} tệp`;$('rowCount').textContent=`${state.rows.length} dòng`;
+ $('fileList').innerHTML=state.files.size?[...state.files].map(([id,f])=>`<div class="file"><div><div class="file-name">${escapeHTML(f.name)}</div><small>Số TK ${escapeHTML(f.soTK)} · ${state.rows.filter(r=>r.fileId===id).length} dòng hàng</small></div><button class="remove" aria-label="Xóa ${escapeHTML(f.name)}" data-remove="${id}" ${state.busy?'disabled':''}>Xóa</button></div>`).join(''):'<p>Chưa có tệp nào được nạp.</p>';
  $('head').innerHTML=FIELDS.map(f=>`<th scope="col">${f.title}</th>`).join('');
  $('output').querySelector('colgroup')?.remove();$('output').insertAdjacentHTML('afterbegin','<colgroup>'+FIELDS.map(f=>`<col style="width:${Math.round(f.width*7.5)}px">`).join('')+'</colgroup>');
  const xkCounts=new Map();
@@ -215,17 +364,34 @@ function render(){
    return `<td data-index="${i}" data-col="${c}" data-key="${f.key}"${span} tabindex="0" title="${title}">${escapeHTML(display(row.values[f.key]))}</td>`;
   }).join('')}</tr>`;
  }).join('');
- $('empty').hidden=!!state.rows.length;$('clear').disabled=!state.rows.length||state.busy;$('download').disabled=!state.rows.length||state.busy||!window.ExcelJS;
+ const hasRows=state.rows.length>0;
+ $('output').hidden=!hasRows;
+ $('empty').hidden=hasRows;
+ $('clear').hidden=!state.files.size;
+ $('headerOption').hidden=$('viewSource').hidden=$('copy').hidden=$('selectedCount').hidden=!hasRows;
+ $('clear').disabled=!state.rows.length||state.busy;$('download').disabled=!state.rows.length||state.busy||!window.ExcelJS;
  updateSelection();
 }
 function updateSelection(){
  const r=state.selection&&selectionRect(state.selection,state.spans),rows=r?r.bottom-r.top+1:0,cols=r?r.right-r.left+1:0;
+ $('viewSource').disabled=!selectedSource();
  $('selectedCount').textContent=!r?'0 ô đã chọn':cols>1?`${rows} dòng × ${cols} cột`:`${rows} ô · ${FIELDS[r.left].title}`;$('copy').disabled=!r;
  document.querySelectorAll('#body td[data-key]').forEach(cell=>cell.classList.toggle('cell-selected',!!r&&+cell.dataset.col>=r.left&&+cell.dataset.col<=r.right&&+(cell.dataset.end??cell.dataset.index)>=r.top&&+cell.dataset.index<=r.bottom));
 }
-function removeFile(id){state.selection=null;state.files.delete(id);state.rows=state.rows.filter(r=>r.fileId!==id);$('source').close();render();}
+function selectedSource(){
+ if(!state.selection)return null;
+ const {anchor,focus}=state.selection;
+ if(anchor.row!==focus.row||anchor.col!==focus.col)return null;
+ return state.rows[focus.row]?.src[FIELDS[focus.col].key];
+}
+$('viewSource').onclick=()=>{
+ const src=selectedSource();
+ if(src)openSource(src.fileId,src.sheet,src.addr);
+};
+function removeFile(id){$('status').textContent='';state.selection=null;state.files.delete(id);state.rows=state.rows.filter(r=>r.fileId!==id);$('source').close();render();}
 function confirmDuplicate(soTK){return new Promise(resolve=>{const dlg=$('duplicate');dlg.returnValue='no';$('duplicateText').textContent=`Tờ khai ${soTK} đã tồn tại. Ghi đè?`;dlg.addEventListener('close',()=>resolve(dlg.returnValue==='yes'),{once:true});dlg.showModal();});}
-let uploadQueue=Promise.resolve(),serial=0;
+const librariesReady=new Promise(resolve=>window.addEventListener('DOMContentLoaded',resolve,{once:true}));
+let uploadQueue=librariesReady,serial=0;
 function enqueue(files){const list=Array.from(files);uploadQueue=uploadQueue.then(()=>loadFiles(list)).catch(e=>showError(e.message));}
 function showError(message){const p=document.createElement('p');p.textContent=message;$('errors').append(p);}
 async function loadFiles(files){
@@ -317,6 +483,10 @@ async function selfTest(){
  check('Số không hợp lệ trả null',parseVNNumber('abc')===null);
  // Mã HS merges rows 1-2 and xuất xứ rows 2-3, so selecting row 2 must grow in a chain to rows 0-4.
  const sel=[['x','VN'],['y','VN'],['y','CN'],['z','CN'],['z','US']].map(([maHS,maXuatXu],i)=>({values:{thongTin:'A',maHS,maXuatXu,moTa:'Item '+i,sl1:i+1}}));
+ if(!state.files.size){
+  check('Bảng trống hướng dẫn nạp tệp',$('empty').hidden===false&&$('output').hidden);
+  check('Chỉ hiện thao tác trên dữ liệu khi có dòng',$('copy').hidden&&$('viewSource').hidden&&$('clear').hidden);
+ }
  const col=key=>FIELDS.findIndex(f=>f.key===key),rect=(anchor,focus)=>Object.values(selectionRect({anchor,focus},mergeSpans(sel))).join();
  check('Chọn vùng nhiều dòng, nhiều cột',rect({row:1,col:col('moTa')},{row:3,col:col('sl1')})===[1,3,col('moTa'),col('sl1')].join());
  check('Vùng chọn nới theo ô gộp',rect({row:2,col:col('maHS')},{row:2,col:col('maXuatXu')})===[0,4,col('maHS'),col('maXuatXu')].join());
@@ -367,10 +537,14 @@ function trackDrag(){
  dragFrame=requestAnimationFrame(trackDrag);
 }
 $('body').addEventListener('pointerdown',e=>{
- const cell=e.target.closest('[data-key]');if(!cell||e.button!==0)return;
+ const cell=e.target.closest('[data-key]');if(!cell||e.button!==0||e.pointerType==='touch')return;
  e.preventDefault();cell.focus({preventScroll:true});selectCell(cell,e.shiftKey);
  dragSelection={x:e.clientX,y:e.clientY,pointerId:e.pointerId};cell.setPointerCapture(e.pointerId);
  cancelAnimationFrame(dragFrame);dragFrame=requestAnimationFrame(trackDrag);
+});
+$('body').addEventListener('click',e=>{
+ const cell=e.target.closest('[data-key]');
+ if(e.pointerType==='touch'&&cell)selectCell(cell);
 });
 document.addEventListener('pointermove',e=>{if(dragSelection&&e.pointerId===dragSelection.pointerId){dragSelection.x=e.clientX;dragSelection.y=e.clientY;}});
 function endDrag(){dragSelection=null;cancelAnimationFrame(dragFrame);}
@@ -391,11 +565,13 @@ $('tableWrap').onkeydown=e=>{
   else if(e.shiftKey&&ARROWS[e.key]){e.preventDefault();if(!state.selection)selectCell(e.target);extendSelection(...ARROWS[e.key]);}
  }
 };
-$('copy').onclick=copySelected;$('download').onclick=download;$('clear').onclick=()=>{state.files.clear();state.rows=[];state.selection=null;$('source').close();$('errors').replaceChildren();$('status').textContent='Đã xóa tất cả tờ khai.';render();};$('closeSource').onclick=()=>$('source').close();
+$('copy').onclick=copySelected;$('download').onclick=download;$('clear').onclick=()=>{if(!window.confirm(`Xóa tất cả ${state.files.size} tờ khai khỏi phiên này?`))return;state.files.clear();state.rows=[];state.selection=null;$('source').close();$('errors').replaceChildren();$('status').textContent='Đã xóa tất cả tờ khai.';render();};$('closeSource').onclick=()=>$('source').close();
 render();
-if(!window.XLSX)showError('Không tải được SheetJS. Cần kết nối mạng để tải thư viện CDN; hãy tải lại trang.');
-if(!window.ExcelJS)showError('Không tải được ExcelJS. Chức năng tải Output tạm thời không khả dụng.');
-if(new URLSearchParams(location.search).get('test')==='1')selfTest();
+librariesReady.then(()=>{
+ if(!window.XLSX)showError('Không tải được SheetJS. Cần kết nối mạng để tải thư viện CDN; hãy tải lại trang.');
+ if(!window.ExcelJS)showError('Không tải được ExcelJS. Chức năng tải Output tạm thời không khả dụng.');
+ if(new URLSearchParams(location.search).get('test')==='1')selfTest();
+});
 </script>
 </body>
 </html>
